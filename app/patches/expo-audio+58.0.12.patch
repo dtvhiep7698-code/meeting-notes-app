@@ -1,0 +1,117 @@
+diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioRecordingService.kt b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioRecordingService.kt
+index 2c92303..d6889e6 100644
+--- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioRecordingService.kt
++++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioRecordingService.kt
+@@ -12,6 +12,7 @@ import android.os.Build
+ import android.os.IBinder
+ import android.util.Log
+ import androidx.core.app.NotificationCompat
++import expo.modules.audio.R
+ import expo.modules.audio.AudioRecorder
+ import expo.modules.audio.getRecordingServiceErrorMessage
+ import expo.modules.kotlin.AppContext
+@@ -61,10 +62,10 @@ class AudioRecordingService : Service() {
+       if (notificationManager.getNotificationChannel(CHANNEL_ID) == null) {
+         val channel = NotificationChannel(
+           CHANNEL_ID,
+-          "Audio Recording",
++          getString(R.string.expo_audio_recording_channel),
+           NotificationManager.IMPORTANCE_LOW
+         ).apply {
+-          description = "Shows when audio is being recorded in the background"
++          description = getString(R.string.expo_audio_recording_channel_description)
+           setShowBadge(false)
+           enableVibration(false)
+           enableLights(false)
+@@ -96,14 +97,14 @@ class AudioRecordingService : Service() {
+     }
+ 
+     return NotificationCompat.Builder(this, CHANNEL_ID)
+-      .setContentTitle("Recording audio")
+-      .setContentText("Tap to return to app")
++      .setContentTitle(getString(R.string.expo_audio_recording_title))
++      .setContentText(getString(R.string.expo_audio_recording_text))
+       .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+       .setOngoing(true)
+       .setContentIntent(contentIntent)
+       .addAction(
+         android.R.drawable.ic_delete,
+-        "Stop",
++        getString(R.string.expo_audio_recording_stop),
+         stopPendingIntent
+       )
+       .setCategory(NotificationCompat.CATEGORY_SERVICE)
+diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioRecordingServiceConnection.kt b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioRecordingServiceConnection.kt
+index d42138d..6f4fc62 100644
+--- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioRecordingServiceConnection.kt
++++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioRecordingServiceConnection.kt
+@@ -85,17 +85,22 @@ class AudioRecordingServiceConnection(
+           continuation.resumeWithException(AudioRecordingServiceException(message))
+           return@suspendCoroutine
+         }
+-        val serviceRunning = startServiceAndBind(appContext, reactContext, this, AudioRecordingService::class.java, AudioRecordingService.ACTION_START_RECORDING)
++        transitionToState(ServiceBindingState.BINDING)
++        synchronized(this) { bindingContinuation = continuation }
++        startBindingTimeout()
+ 
+-        if (!serviceRunning) {
+-          continuation.resumeWithException(AudioRecordingServiceException("Failed to start the recording service"))
+-          return@suspendCoroutine
++        val failure = try {
++          val serviceRunning = startServiceAndBind(appContext, reactContext, this, AudioRecordingService::class.java, AudioRecordingService.ACTION_START_RECORDING)
++          if (serviceRunning) null else AudioRecordingServiceException("Failed to start the recording service")
++        } catch (e: Exception) {
++          e
+         }
+ 
+-        transitionToState(ServiceBindingState.BINDING)
+-        bindingContinuation = continuation
+-        // Without a timeout, the promise would never settle if the system never calls back.
+-        startBindingTimeout()
++        if (failure != null) {
++          cancelBindingTimeout()
++          transitionToState(ServiceBindingState.FAILED)
++          takeBindingContinuation()?.resumeWithException(failure)
++        }
+       }
+     }
+   }
+@@ -117,9 +122,9 @@ class AudioRecordingServiceConnection(
+     }
+     transitionToState(ServiceBindingState.BOUND)
+ 
+-    takeBindingContinuation()?.resume(Unit)
+     recordingServiceBinder = serviceBinder
+     serviceBinder.service.appContext = appContext
++    takeBindingContinuation()?.resume(Unit)
+   }
+ 
+   override fun onServiceDisconnected(componentName: ComponentName) {
+diff --git a/node_modules/expo-audio/android/src/main/res/values-vi/strings.xml b/node_modules/expo-audio/android/src/main/res/values-vi/strings.xml
+new file mode 100644
+index 0000000..552d6a3
+--- /dev/null
++++ b/node_modules/expo-audio/android/src/main/res/values-vi/strings.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="expo_audio_recording_channel">Ghi âm</string>
++  <string name="expo_audio_recording_channel_description">Hiện khi đang ghi âm</string>
++  <string name="expo_audio_recording_title">Đang ghi âm</string>
++  <string name="expo_audio_recording_text">Chạm để quay lại app</string>
++  <string name="expo_audio_recording_stop">Dừng ghi</string>
++</resources>
+diff --git a/node_modules/expo-audio/android/src/main/res/values/strings.xml b/node_modules/expo-audio/android/src/main/res/values/strings.xml
+new file mode 100644
+index 0000000..fc84384
+--- /dev/null
++++ b/node_modules/expo-audio/android/src/main/res/values/strings.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="expo_audio_recording_channel">Audio recording</string>
++  <string name="expo_audio_recording_channel_description">Shows while audio is being recorded</string>
++  <string name="expo_audio_recording_title">Recording audio</string>
++  <string name="expo_audio_recording_text">Tap to return to the app</string>
++  <string name="expo_audio_recording_stop">Stop</string>
++</resources>

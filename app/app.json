@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "Meeting Notes",
+    "slug": "meeting-notes",
+    "version": "0.8.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "platforms": [
+      "android"
+    ],
+    "android": {
+      "versionCode": 10,
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#0a0a0b",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-audio",
+        {
+          "enableBackgroundRecording": true,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "./plugins/withSlimAndroid.js",
+      "./plugins/withStableActivity.js",
+      "expo-sharing",
+      "expo-asset",
+      "expo-system-ui",
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false,
+          "style": "light"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0a0a0b",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 174
+        }
+      ]
+    ],
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0a0a0b"
+  }
+}

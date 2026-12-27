@@ -1,0 +1,8 @@
+faster-whisper==1.2.1
+onnxruntime-directml==1.24.4
+scipy==1.18.1
+cryptography==51.0.1
+av==16.1.0
+nvidia-cublas-cu12==12.9.2.10
+nvidia-cudnn-cu12==9.29.0.40
+anthropic==2.25.0
