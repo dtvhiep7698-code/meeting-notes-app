@@ -20,14 +20,11 @@ type Playback = ReturnType<typeof useRecordingPlayer>["view"];
 
 const speakerColors = ["#ff6b61", "#5ac8fa", "#ffd60a", "#30d158", "#bf8cff", "#ff9f0a"];
 
-const speakerChoices = [null, 2, 3, 4, 5, 6];
-
 function RedoDialog({ strings, onRedo, onClose }: {
   strings: Strings;
-  onRedo: (speakerCount: number | null) => void;
+  onRedo: () => void;
   onClose: () => void;
 }) {
-  const [count, setCount] = useState<number | null>(null);
   const text = strings.transcript;
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose}>
@@ -35,21 +32,7 @@ function RedoDialog({ strings, onRedo, onClose }: {
         <View style={styles.dialog}>
           <Text style={styles.title}>{text.againQuestion}</Text>
           <Text style={styles.muted}>{text.againMessage}</Text>
-          <Text style={styles.words}>{text.howManySpeakers}</Text>
-          <View style={styles.choices}>
-            {speakerChoices.map((choice) => (
-              <Pressable
-                key={choice ?? 0}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: choice === count }}
-                onPress={() => setCount(choice)}
-                style={[styles.choice, choice === count && styles.chosen]}
-              >
-                <Text style={styles.speakerChoice}>{choice ?? text.automatic}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <OutlineButton label={text.again} icon="redo" onPress={() => onRedo(count)} />
+          <OutlineButton label={text.again} icon="redo" onPress={onRedo} />
           <OutlineButton label={strings.main.cancel} icon="close" onPress={onClose} />
         </View>
       </View>
@@ -67,7 +50,7 @@ export function TranscriptScreen({ name, titles, initialTranscript, strings, pla
   renderNotes: ((transcript: Transcript) => ReactNode) | null;
   onPlay: (startMs: number) => void;
   onStop: () => void;
-  onRedo: (speakerCount: number | null) => void;
+  onRedo: () => void;
   onClose: () => void;
 }) {
   const [transcript, setTranscript] = useState(initialTranscript);
@@ -75,6 +58,7 @@ export function TranscriptScreen({ name, titles, initialTranscript, strings, pla
   const [view, setView] = useState<Tab>("transcript");
   const [isRedoing, setIsRedoing] = useState(false);
   const text = strings.transcript;
+  const hasSpeakers = countSpeakers(transcript) > 0;
   const isPlaying = playback?.phase === "loading" || playback?.phase === "playing";
 
   useEffect(() => {
@@ -122,7 +106,7 @@ export function TranscriptScreen({ name, titles, initialTranscript, strings, pla
           <Text numberOfLines={2} style={styles.title}>{titleOf(titles, name)}</Text>
           {titles[name] && <Text style={styles.muted}>{formatRecordingTitle(name)}</Text>}
           <Text style={styles.muted}>
-            {formatDuration(transcript.durationMs)} · {text.speakerCount(countSpeakers(transcript))}
+            {[formatDuration(transcript.durationMs), hasSpeakers && text.speakerCount(countSpeakers(transcript))].filter(Boolean).join(" · ")}
           </Text>
         </View>
         {view === "transcript" && (
@@ -155,9 +139,9 @@ export function TranscriptScreen({ name, titles, initialTranscript, strings, pla
             return (
               <View style={[styles.segment, { borderLeftColor: color }, isCurrent && styles.current]}>
                 <View style={styles.line}>
-                  <Pressable accessibilityRole="button" disabled={speaker === null} onPress={() => setRenaming(speaker)} style={styles.touch}>
+                  {hasSpeakers && <Pressable accessibilityRole="button" disabled={speaker === null} onPress={() => setRenaming(speaker)} style={styles.touch}>
                     <Text style={[styles.speaker, { color }]}>{speakerLabel(transcript, speaker, text)}</Text>
-                  </Pressable>
+                  </Pressable>}
                   <Pressable accessibilityRole="button" accessibilityLabel={text.listenFrom(formatDuration(startMs))} disabled={!canPlay} onPress={() => onPlay(startMs)} style={styles.touch}>
                     <Text style={styles.time}>{formatDuration(startMs)}</Text>
                   </Pressable>
@@ -218,10 +202,6 @@ const styles = StyleSheet.create({
   words: { color: colors.text, fontSize: 16, lineHeight: 23 },
   player: { marginHorizontal: 22, marginBottom: 8, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6 },
   seek: { flex: 1 },
-  choices: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  choice: { minWidth: 48, minHeight: 48, paddingHorizontal: 14, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.steelEdge, borderRadius: 4 },
-  chosen: { borderColor: colors.red, backgroundColor: colors.redPanel },
-  speakerChoice: { color: colors.text, fontFamily: fonts.condensed, fontWeight: "700", fontSize: 16 },
   muted: { color: colors.muted },
   error: { color: colors.red },
   backdrop: { flex: 1, backgroundColor: "#000000c0", justifyContent: "flex-start", paddingTop: 120, paddingHorizontal: 26 },

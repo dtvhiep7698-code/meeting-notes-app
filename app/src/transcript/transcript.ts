@@ -52,8 +52,9 @@ export function countSpeakers(transcript: Transcript): number {
 }
 
 export function transcriptText(title: string, transcript: Transcript, labels: SpeakerLabels): string {
-  const lines = transcript.segments.map(
-    (segment) => `[${formatDuration(segment.startMs)}] ${speakerLabel(transcript, segment.speaker, labels)}: ${segment.text}`,
+  const hasSpeakers = countSpeakers(transcript) > 0;
+  const lines = transcript.segments.map(({ startMs, speaker, text }) =>
+    [`[${formatDuration(startMs)}]`, hasSpeakers && `${speakerLabel(transcript, speaker, labels)}:`, text].filter(Boolean).join(" "),
   );
   return `${title}\n\n${lines.join("\n")}\n`;
 }

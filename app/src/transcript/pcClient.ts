@@ -27,10 +27,6 @@ export function pcUrl(address: string, path: string): string {
   return `https://${address}:${pcPort}/v1/${path}`;
 }
 
-export function uploadPath(jobId: string, speakerCount: number | null | undefined): string {
-  return `jobs/${jobId}${speakerCount ? `?speakers=${speakerCount}` : ""}`;
-}
-
 export function errorForStatus(status: number): PcError | null {
   if (status >= 200 && status < 300) return null;
   if (status === 401) return new PcError("unauthorized");
@@ -110,10 +106,6 @@ async function readOrNull<T>({ address, token }: PcConnection, path: string): Pr
   }
 }
 
-export async function readJob(connection: PcConnection, jobId: string): Promise<JobStatus | null> {
-  return readOrNull(connection, `jobs/${jobId}`);
-}
-
 export async function readNotes(connection: PcConnection, jobId: string): Promise<NotesReply | null> {
   return readOrNull(connection, `notes/${jobId}`);
 }
@@ -124,12 +116,4 @@ export async function sendNotes({ address, token }: PcConnection, jobId: string,
 
 export async function removeNotes({ address, token }: PcConnection, jobId: string): Promise<void> {
   await request(address, `notes/${jobId}`, { method: "DELETE", token });
-}
-
-export async function readResult({ address, token }: PcConnection, jobId: string): Promise<unknown> {
-  return request(address, `jobs/${jobId}/result`, { token });
-}
-
-export async function removeJob({ address, token }: PcConnection, jobId: string): Promise<void> {
-  await request(address, `jobs/${jobId}`, { method: "DELETE", token });
 }

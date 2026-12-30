@@ -5,7 +5,7 @@ import { IconButton } from "../ui/TacticalButton.tsx";
 import { colors, fonts } from "../ui/theme.ts";
 import type { JobStage } from "./runJob.ts";
 
-export type TranscriptState = { kind: "locked" } | { kind: "none" } | { kind: "done" } | { kind: "active"; stage: JobStage };
+export type TranscriptState = { kind: "none" } | { kind: "done" } | { kind: "active"; stage: JobStage };
 
 function stageText(stage: JobStage, strings: Strings["transcript"]): string {
   if (stage.kind === "sending") return strings.sending(Math.round(stage.progress * 100));
@@ -19,7 +19,6 @@ export function TranscriptButton({ state, strings, disabled, onPress }: {
   disabled: boolean;
   onPress: () => void;
 }) {
-  if (state.kind === "locked") return <IconButton label={strings.locked} icon="lock" onPress={onPress} />;
   if (state.kind === "done") return <IconButton label={strings.open} icon="text" active disabled={disabled} onPress={onPress} />;
   return <IconButton label={strings.create} icon="textAdd" disabled={disabled || state.kind === "active"} onPress={onPress} />;
 }
@@ -35,7 +34,7 @@ export function TranscriptProgress({ stage, strings, onPress, onCancel }: {
   return (
     <View style={styles.bar}>
       <View pointerEvents="none" style={[styles.fill, { width: `${Math.round(progress * 100)}%` }]} />
-      <Pressable accessibilityRole="button" disabled={stage.kind !== "failed" && stage.kind !== "unauthorized"} onPress={onPress} style={styles.text}>
+      <Pressable accessibilityRole="button" onPress={onPress} style={styles.text}>
         <Text accessibilityLiveRegion="polite" style={[styles.label, isProblem && styles.problem]}>{stageText(stage, strings)}</Text>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={strings.cancel} onPress={onCancel} style={styles.cancel}>

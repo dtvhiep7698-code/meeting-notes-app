@@ -5,6 +5,7 @@ from datetime import date, timedelta
 
 from .deadlines import deadline_date
 from .gemma_server import GemmaServer
+from .lm_studio import lm_studio_paused
 from .notes import NOTES_SCHEMA, SYSTEM_PROMPT, TEXT_LIST, _object, build_prompt, finish_notes, transcript_line
 
 MODEL_NAME = "gemma-4-e4b"
@@ -197,5 +198,5 @@ def compose_notes(request: dict, ask: Ask, on_progress: Callable[[float], None])
 
 
 def write_gemma_notes(request: dict, is_cancelled: Callable[[], bool], on_progress: Callable[[float], None]) -> dict:
-    with GemmaServer(is_cancelled) as server:
+    with lm_studio_paused(is_cancelled), GemmaServer(is_cancelled) as server:
         return compose_notes(request, server.ask, on_progress)

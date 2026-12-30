@@ -1,6 +1,6 @@
 # ADR-0009: Gemma 4 trên PC viết ghi chú, Claude là tùy chọn
 
-**Status:** Accepted (Hiep chọn "Thêm Gemma", 2026-12-26). Bổ sung ADR-0008 cho bản `personal`.
+**Status:** Accepted (Hiep chọn "Thêm Gemma", 2026-12-26). Bổ sung ADR-0008 cho bản `personal`. Một phần được thay bằng ADR-0011 (2026-12-30).
 **Deciders:** Hiep
 
 ## Context

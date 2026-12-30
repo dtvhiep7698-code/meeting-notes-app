@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.meetingnotes'
+version = '1.0.0'
+
+android {
+  namespace "com.meetingnotes.phonetranscriber"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+    consumerProguardFiles 'consumer-rules.pro'
+  }
+}
+
+dependencies {
+  implementation files('libs/sherpa-onnx.jar')
+  implementation 'androidx.core:core-ktx:1.17.0'
+}

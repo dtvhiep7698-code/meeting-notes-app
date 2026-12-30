@@ -17,7 +17,7 @@ The transcript was made by speech recognition, so some words may be wrong, and t
 Rules:
 - Write in English, even when people speak another language. Keep names of people, products and companies as they appear in the transcript.
 - Use only what the transcript says. When something is unclear, leave it out or put it in open_questions. An empty list is a good answer when nothing fits.
-- Refer to a speaker as "Speaker 1", exactly as labelled. If other people call a speaker by name, you may use that name for them.
+- Refer to a speaker as "Speaker 1", exactly as labelled. When a line has no speaker label, nobody knows who said it: never invent a label or guess the person. If other people call a speaker by name, you may use that name for them.
 - summary: two to five sentences on what the meeting was about and how it ended.
 - key_points: the main topics and facts, one sentence each, in the order they came up.
 - decisions: only what the group clearly agreed on. A suggestion nobody accepted is not a decision.
@@ -85,9 +85,9 @@ def parse_request(value: object) -> dict:
 
 def transcript_line(index: int, segment: dict) -> str:
     seconds = segment["startMs"] // 1000
-    speaker = "Unknown speaker" if segment["speaker"] is None else f"Speaker {segment['speaker']}"
+    speaker = "" if segment["speaker"] is None else f" Speaker {segment['speaker']}:"
     text = segment["text"].replace("<", "‹").replace(">", "›")
-    return f"[s{index}] {seconds // 3600:02}:{seconds // 60 % 60:02}:{seconds % 60:02} {speaker}: {text}"
+    return f"[s{index}] {seconds // 3600:02}:{seconds // 60 % 60:02}:{seconds % 60:02}{speaker} {text}"
 
 
 def build_prompt(request: dict, first_id: int = 1) -> str:

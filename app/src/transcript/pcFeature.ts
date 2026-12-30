@@ -1,5 +1,6 @@
+import { createPhoneTranscriber } from "../phone/phoneTranscriber.ts";
 import { NotesPanel } from "./NotesPanel.tsx";
 import { PcScreen } from "./PcScreen.tsx";
-import { pcNotes, pcTranscriber } from "./pcTranscriber.ts";
+import { pcLink, pcNotes } from "./pcLink.ts";
 
-export const pcFeature = { PcScreen, NotesPanel, transcriber: pcTranscriber, notes: pcNotes };
+export const pcFeature = { PcScreen, NotesPanel, transcriber: createPhoneTranscriber(pcNotes.forget), notes: pcNotes, link: pcLink };

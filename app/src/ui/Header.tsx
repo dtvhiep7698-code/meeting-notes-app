@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { appTitle } from "../edition.ts";
 import { Logo } from "./Logo.tsx";
 import { hatchPath } from "./shapes.ts";
 import { colors, fonts } from "./theme.ts";
@@ -33,7 +34,7 @@ export function Header({ status, isBusy, tag }: { status: string; isBusy: boolea
       )}
       <Logo width={62} />
       <View style={styles.text}>
-        <Text numberOfLines={1} adjustsFontSizeToFit style={styles.title}>MEETING NOTES</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={styles.title}>{appTitle}</Text>
         <Text numberOfLines={1} style={styles.subtitle}>TACTICAL AUDIO RECORDER</Text>
         <Text style={styles.tag}>{tag}</Text>
       </View>

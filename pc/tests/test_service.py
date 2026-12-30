@@ -82,6 +82,7 @@ class ServiceTest(unittest.TestCase):
         return response.status, json.loads(payload) if payload else None
 
     def pair(self):
+        self.service.pairing.open()
         return self.request("POST", "/v1/pair", json.dumps({"code": self.service.pairing.code}))[1]["token"]
 
     def wait_for(self, job, token, status):
@@ -187,6 +188,7 @@ class ServiceTest(unittest.TestCase):
     def test_code_changes_after_use_and_after_five_wrong_tries(self):
         first = self.service.pairing.code
         self.pair()
+        self.service.pairing.open()
         second = self.service.pairing.code
         self.assertNotEqual(first, second)
         wrong = "00000000" if second != "00000000" else "11111111"
@@ -197,6 +199,17 @@ class ServiceTest(unittest.TestCase):
         self.assertEqual(self.request("POST", "/v1/pair", json.dumps({"code": third}))[0], 429)
         with mock.patch.object(pairing_module.time, "monotonic", return_value=time.monotonic() + pairing_module.LOCK_SECONDS + 1):
             self.assertIsNotNone(self.service.pairing.pair(third))
+
+    def test_pairing_is_open_only_for_a_short_time_after_the_button(self):
+        pairing = self.service.pairing
+        attempt = lambda: self.request("POST", "/v1/pair", json.dumps({"code": pairing.code}))[0]
+        self.assertEqual(attempt(), 403)
+        pairing.open()
+        with mock.patch.object(pairing_module.time, "monotonic", return_value=time.monotonic() + pairing_module.OPEN_SECONDS + 1):
+            self.assertIsNone(pairing.pair(pairing.code))
+        self.assertEqual(attempt(), 200)
+        self.assertEqual(attempt(), 403)
+        self.assertEqual(pairing.device_count, 1)
 
     def test_passes_only_sensible_speaker_counts(self):
         token = self.pair()
