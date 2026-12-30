@@ -16,7 +16,9 @@ VIETNAMESE_LANGUAGE_ID = 0x2A
 
 STRINGS = {
     "en": {
-        "ready": "READY", "busy": "TRANSCRIBING ({count})", "code": "Pairing code", "address": "PC address",
+        "ready": "READY", "busy": "TRANSCRIBING ({count})", "code": "Pairing code", "pair": "Pair a phone", "closes": "Pairing code, closes in {seconds} s",
+        "newDevice": "A new phone was paired. If it was not yours, press Remove all devices.",
+        "address": "PC address",
         "offline": "No network", "devices": "Paired devices: {count}", "forget": "Remove all devices",
         "confirm": "Paired devices will have to pair again. Remove them?",
         "hint": "Keep this window open while transcribing or writing notes.\nAudio is deleted as soon as the transcript is ready.",
@@ -32,7 +34,9 @@ STRINGS = {
         },
     },
     "vi": {
-        "ready": "SẴN SÀNG", "busy": "ĐANG TRANSCRIPT ({count})", "code": "Mã ghép nối", "address": "Địa chỉ PC",
+        "ready": "SẴN SÀNG", "busy": "ĐANG TRANSCRIPT ({count})", "code": "Mã ghép nối", "pair": "Ghép điện thoại", "closes": "Mã ghép nối, đóng sau {seconds} giây",
+        "newDevice": "Vừa có điện thoại mới ghép nối. Nếu không phải máy của bạn, bấm Gỡ mọi thiết bị.",
+        "address": "Địa chỉ PC",
         "offline": "Không có mạng", "devices": "Thiết bị đã ghép: {count}", "forget": "Gỡ mọi thiết bị",
         "confirm": "Các thiết bị đã ghép sẽ phải ghép lại. Gỡ hết?",
         "hint": "Giữ cửa sổ này mở khi đang transcript hoặc viết ghi chú.\nAudio bị xóa ngay khi có transcript.",
@@ -67,12 +71,15 @@ class Window:
         self.status.pack(pady=(2, 14))
         panel = tk.Frame(self.root, bg=PANEL, padx=26, pady=16, highlightthickness=1, highlightbackground=RED)
         panel.pack(fill="x")
-        self._label(self._strings["code"], 10, MUTED, parent=panel).pack()
+        self.code_title = self._label("", 10, MUTED, parent=panel)
+        self.code_title.pack()
         self.code = self._label("", 32, RED, True, parent=panel)
         self.code.pack()
         self._label(self._strings["address"], 10, MUTED, parent=panel).pack(pady=(10, 0))
         self.address = self._label("", 15, TEXT, True, parent=panel)
         self.address.pack()
+        self._button(self._strings["pair"], service.pairing.open).pack(pady=(14, 0))
+        self._known_devices = service.pairing.device_count
         self.devices = self._label("", 10, MUTED)
         self.devices.pack(pady=(14, 4))
         self._button(self._strings["forget"], self._forget).pack()
@@ -157,10 +164,15 @@ class Window:
     def refresh(self) -> None:
         count = self._service.jobs.active_count()
         writing = self._service.notes.active_count()
-        code = self._service.pairing.code
+        pairing = self._service.pairing
+        code, seconds, devices = pairing.code, pairing.seconds_left, pairing.device_count
         states = [self._strings[key].format(count=number) for key, number in (("busy", count), ("writing", writing)) if number]
         self.status.config(text=" · ".join(states) or self._strings["ready"])
-        self.code.config(text=f"{code[:4]} {code[4:]}")
+        self.code_title.config(text=self._strings["closes"].format(seconds=seconds) if seconds else self._strings["code"])
+        self.code.config(text=f"{code[:4]} {code[4:]}" if seconds else "•••• ••••")
         self.address.config(text=main_address() or self._strings["offline"])
-        self.devices.config(text=self._strings["devices"].format(count=self._service.pairing.device_count))
+        self.devices.config(text=self._strings["devices"].format(count=devices))
         self.root.after(REFRESH_MS, self.refresh)
+        has_new_device, self._known_devices = devices > self._known_devices, devices
+        if has_new_device:
+            messagebox.showwarning("Meeting Notes PC", self._strings["newDevice"])

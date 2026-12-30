@@ -19,6 +19,7 @@
     "patch-package": "^8.0.1",
     "react": "19.3.0",
     "react-native": "0.88.2",
+    "react-native-google-mobile-ads": "^17.6.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-svg": "^15.16.0"
   },
@@ -32,7 +33,8 @@
     "android": "expo start --android",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "speech-model": "node scripts/get-speech-model.mjs"
   },
   "private": true,
   "expo": {

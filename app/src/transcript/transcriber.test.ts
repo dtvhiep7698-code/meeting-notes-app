@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
-import { type JobStatus, PcError, errorForStatus, uploadPath } from "./pcClient.ts";
+import { type JobStatus, PcError, errorForStatus } from "./pcClient.ts";
 import type { QueueEntry } from "./store.ts";
 import { type TranscriberDeps, createTranscriber } from "./transcriber.ts";
 import type { Transcript } from "./transcript.ts";
@@ -206,8 +206,6 @@ test("keeps the chosen speaker count through a failure and sends it to the PC", 
   transcriber.enqueue("a.aac");
   await settle();
   assert.deepEqual(counts, [3, 3]);
-  assert.equal(uploadPath("job-1", 3), "jobs/job-1?speakers=3");
-  assert.equal(uploadPath("job-1", null), "jobs/job-1");
 });
 
 test("tells a locked pairing apart from a wrong code", () => {

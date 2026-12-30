@@ -1,14 +1,14 @@
 # Meeting Notes
 
-Record a meeting on an Android phone, get a transcript with speakers and timestamps, and turn it into structured notes. In the personal edition, transcription and notes run on your own Windows PC.
+Record a meeting on an Android phone, get a transcript with speakers and timestamps, and turn it into structured notes. English transcripts are made on the phone itself. In the personal edition, your own Windows PC writes the notes.
 
-> Status: work in progress (0.8.0). Tested mostly on an Android 12 emulator, partly on a real Android 12 phone. AI notes have not been tried on a real meeting yet.
+> Status: work in progress (0.10.0). Tested mostly on an Android 12 emulator, partly on a real Android 12 phone. AI notes have not been tried on a real meeting yet.
 
 ## Features
 
 - Records to the phone first, with no network needed
 - Playback with a seek bar, rename, multi-select and delete
-- Transcript with speaker labels and timestamps, tuned for English, with Vietnamese as the second language
+- Offline English transcript with timestamps, made on the phone, without speaker labels
 - AI notes in English: summary, decisions and action items. Owners and deadlines that were not stated stay empty
 - App language follows the phone: Vietnamese or English
 
@@ -16,8 +16,8 @@ Record a meeting on an Android phone, get a transcript with speakers and timesta
 
 ```text
 Android phone                         Windows PC
-record -> save on phone --Wi-Fi/HTTPS--> Whisper + speaker separation -> transcript
-transcript ---------------Wi-Fi/HTTPS--> Gemma 4 E4B (or Claude API)  -> notes
+record -> save on phone -> transcript
+transcript text ----------Wi-Fi/HTTPS--> Gemma 4 E4B (or Claude API) -> notes
 ```
 
 | Folder | Contents |
@@ -29,10 +29,10 @@ transcript ---------------Wi-Fi/HTTPS--> Gemma 4 E4B (or Claude API)  -> notes
 
 ## Two editions
 
-| Edition | Transcript and notes |
+| Edition | What it adds to the offline transcript |
 |---|---|
-| `personal` | Yes, through your own PC |
-| `public` | Locked, recorder only for now |
+| `personal` | AI notes, written on your own PC. No ads |
+| `public` (Red Memo Note) | AI notes belong to paid plans that are not on sale yet. Shows a test ad while you wait |
 
 ## Set up the PC app
 
@@ -44,8 +44,8 @@ Requirements: Windows and [uv](https://docs.astral.sh/uv/). Developed on an NVID
    powershell -ExecutionPolicy Bypass -File pc\setup.ps1
    ```
 
-2. For Gemma notes, install [LM Studio](https://lmstudio.ai) and download `gemma-4-E4B-it` (Q4_K_M) and its CUDA runtime. LM Studio only provides the files and does not need to be open. If Gemma is loaded there, eject it first.
-3. Open `pc\MeetingNotesPC.vbs` and pair the phone with the code it shows.
+2. For Gemma notes, install [LM Studio](https://lmstudio.ai) and download `gemma-4-E4B-it` (Q4_K_M) and its CUDA runtime. LM Studio only provides the files and does not need to be open. If a model is loaded there, Meeting Notes PC waits until it is idle, unloads it, writes the notes, and loads it again. Other apps that use LM Studio answer slowly or not at all meanwhile.
+3. Open `pc\MeetingNotesPC.vbs`, press **Pair a phone**, and enter the code on the phone within two minutes.
 
 Claude is optional. Choose it in Meeting Notes PC and paste your own API key there.
 
@@ -57,12 +57,19 @@ Run `pc\setup.ps1` first. It creates `app/certs/pc-ca.pem`, which ties a persona
 cd app
 npm ci
 export EXPO_PUBLIC_EDITION=personal   # or public
+npm run speech-model                  # about 200 MB, needs JAVA_HOME
 npx expo prebuild --platform android --clean
 cd android
 ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
-These builds are signed with the standard React Native debug key. Create a private release key before publishing to a store.
+Gradle signs these builds with the public React Native debug key. Sign them again with your own key before installing them, with `JAVA_HOME` and `ANDROID_HOME` set:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File app\scripts\sign-apk.ps1 -Apk <path to the APK> -DebugKeystore app\android\app\debug.keystore
+```
+
+The first run creates the key in `%USERPROFILE%\.meeting-notes-signing`. Back that folder up: without it, installed apps cannot be updated. On Android 9 and later the signed APK updates a debug-signed install and keeps its recordings. Older versions still check the debug key.
 
 ## Tests
 
@@ -76,14 +83,15 @@ cd pc; & "$HOME\.meeting-notes-pc\venv\Scripts\python.exe" -m unittest discover 
 
 ## Privacy
 
-- With Gemma, audio and text go only from the phone to your PC.
+- Audio stays on the phone. With Gemma, the transcript text goes only from the phone to your PC.
 - With Claude, the transcript text is sent to Anthropic. Audio and the speaker names you type are not.
+- In the public edition, transcripts stay on the phone too. Google's ad service is contacted only on the waiting screen, for non-personalized ads.
 - Meeting content is not logged. API keys and the certificate's private key stay on the PC, outside this repository.
 - Tell everyone in the meeting before you record.
 
 ## Not done yet
 
-Search and view by day, editing transcripts and notes, Google Drive upload, cloud backend, live translation, iOS.
+Search and view by day, editing transcripts and notes, Google Drive upload, cloud backend, sign-in and payments for the public edition, live translation, iOS.
 
 ## How it was built
 

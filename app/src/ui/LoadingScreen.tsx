@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { appTitle } from "../edition.ts";
 import { useStrings } from "../i18n/useStrings.ts";
 import { Logo } from "./Logo.tsx";
 import { colors, fonts } from "./theme.ts";
@@ -22,7 +23,7 @@ export function LoadingScreen({ errorMessage }: { errorMessage: string | null })
     <View style={styles.screen}>
       <Logo width={170} />
       <View style={styles.footer}>
-        <Text style={styles.title}>MEETING NOTES</Text>
+        <Text style={styles.title}>{appTitle}</Text>
         {errorMessage === null ? (
           <>
             <View style={styles.bar}>

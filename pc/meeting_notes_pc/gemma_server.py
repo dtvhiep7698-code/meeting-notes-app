@@ -93,7 +93,7 @@ def find_gemma(root: Path | None = None) -> tuple[Path, Path] | None:
     return (servers[0], models[0]) if servers and models else None
 
 
-def _is_model_already_open() -> bool:
+def is_model_open() -> bool:
     listed = subprocess.run(
         ["tasklist", "/FI", f"IMAGENAME eq {SERVER_NAME}", "/FO", "CSV", "/NH"],
         capture_output=True, text=True, errors="replace", creationflags=subprocess.CREATE_NO_WINDOW,
@@ -118,7 +118,7 @@ class GemmaServer:
         files = find_gemma()
         if files is None:
             raise NotesFailed("NO_GEMMA")
-        if _is_model_already_open():
+        if is_model_open():
             raise NotesFailed("GEMMA_IN_USE")
         server, model = files
         libraries = sorted(str(folder) for folder in server.parent.parent.glob("vendor/win-llama-*"))

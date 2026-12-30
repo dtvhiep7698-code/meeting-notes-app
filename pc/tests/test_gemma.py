@@ -167,9 +167,9 @@ class ServerTest(unittest.TestCase):
             self.assertEqual(self.code(), "NO_GEMMA")
         quits = Path(r"C:\Windows\System32\where.exe")
         with mock.patch.object(gemma_server, "find_gemma", return_value=(quits, Path("m.gguf"))):
-            with mock.patch.object(gemma_server, "_is_model_already_open", return_value=True):
+            with mock.patch.object(gemma_server, "is_model_open", return_value=True):
                 self.assertEqual(self.code(), "GEMMA_IN_USE")
-            with mock.patch.object(gemma_server, "_is_model_already_open", return_value=False):
+            with mock.patch.object(gemma_server, "is_model_open", return_value=False):
                 self.assertEqual(self.code(), "GEMMA_FAILED")
 
     def test_cancel_ends_the_process(self):
@@ -182,7 +182,7 @@ class ServerTest(unittest.TestCase):
 
         with (
             mock.patch.object(gemma_server, "find_gemma", return_value=(Path("s.exe"), Path("m.gguf"))),
-            mock.patch.object(gemma_server, "_is_model_already_open", return_value=False),
+            mock.patch.object(gemma_server, "is_model_open", return_value=False),
             mock.patch.object(gemma_server.subprocess, "Popen", start),
             self.assertRaises(NotesCancelled),
         ):

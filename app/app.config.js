@@ -1,10 +1,16 @@
+const testAdMobAppId = "ca-app-pub-3940256099942544~3347511713";
+
 const editions = {
   personal: {
     name: "Meeting Notes",
     package: "com.meetingnotes.spike",
     plugins: [["./plugins/withPrivatePc.js", { certificate: "certs/pc-ca.pem" }]],
   },
-  public: { name: "Meeting Notes Public", package: "com.meetingnotes.app", plugins: [] },
+  public: {
+    name: "Red Memo Note",
+    package: "com.meetingnotes.app",
+    plugins: [["react-native-google-mobile-ads", { androidAppId: process.env.ADMOB_APP_ID || testAdMobAppId, delayAppMeasurementInit: true }]],
+  },
 };
 
 module.exports = ({ config }) => {

@@ -9,18 +9,17 @@ import { SectionTitle } from "../ui/SectionTitle.tsx";
 import { TacticalButton } from "../ui/TacticalButton.tsx";
 import { colors, fonts } from "../ui/theme.ts";
 import { findFirst, neighborsOf, normalizeAddress } from "./address.ts";
-import { PcError, checkSession, isMeetingNotesPc, pairWithPc } from "./pcClient.ts";
-import type { Transcriber, TranscriberSnapshot } from "./transcriber.ts";
+import { type PcConnection, PcError, checkSession, isMeetingNotesPc, pairWithPc } from "./pcClient.ts";
+import type { pcLink } from "./pcLink.ts";
 
 type Notice = { text: string; isError: boolean };
 type Task = "find" | "pair" | "check" | null;
 
-export function PcScreen({ strings, transcriber, snapshot }: {
+export function PcScreen({ strings, link, connection }: {
   strings: Strings;
-  transcriber: Transcriber;
-  snapshot: TranscriberSnapshot;
+  link: typeof pcLink;
+  connection: PcConnection | null;
 }) {
-  const { connection } = snapshot;
   const text = strings.pc;
   const [address, setAddress] = useState(connection?.address ?? "");
   const [code, setCode] = useState("");
@@ -32,7 +31,7 @@ export function PcScreen({ strings, transcriber, snapshot }: {
     const kind = error instanceof PcError ? error.kind : null;
     if (kind === "wrongCode") return text.wrongCode;
     if (kind === "locked") return text.locked;
-    if (kind === "unauthorized") return strings.transcript.unauthorized;
+    if (kind === "unauthorized") return text.unauthorized;
     if (kind === "offline") return text.unreachable;
     return String(error);
   };
@@ -57,7 +56,7 @@ export function PcScreen({ strings, transcriber, snapshot }: {
       const found = await findFirst(neighborsOf(own), isMeetingNotesPc, setProgress);
       if (found === null) return { text: text.notFound, isError: true };
       setAddress(found);
-      if (connection) transcriber.connect({ ...connection, address: found });
+      if (connection) link.change({ ...connection, address: found });
       return { text: text.found(found), isError: false };
     });
 
@@ -65,7 +64,7 @@ export function PcScreen({ strings, transcriber, snapshot }: {
     perform("pair", async () => {
       const target = normalizeAddress(address);
       if (target === null) return { text: text.badAddress, isError: true };
-      transcriber.connect(await pairWithPc(target, code.replace(/\D/g, "")));
+      link.change(await pairWithPc(target, code.replace(/\D/g, "")));
       setCode("");
       return { text: text.connected, isError: false };
     });
@@ -73,7 +72,6 @@ export function PcScreen({ strings, transcriber, snapshot }: {
   const check = () =>
     perform("check", async () => {
       if (connection) await checkSession(connection);
-      transcriber.wake();
       return { text: text.connected, isError: false };
     });
 
@@ -84,7 +82,7 @@ export function PcScreen({ strings, transcriber, snapshot }: {
         text: text.unpair,
         style: "destructive",
         onPress: () => {
-          transcriber.disconnect();
+          link.change(null);
           setNotice(null);
         },
       },
@@ -110,7 +108,7 @@ export function PcScreen({ strings, transcriber, snapshot }: {
               <Text style={styles.value}>{connection.address}</Text>
             </View>
           </View>
-          <Text style={styles.muted}>{text.autoSend}</Text>
+          <Text style={styles.muted}>{text.textOnly}</Text>
           <OutlineButton label={task === "check" ? text.checking : text.check} icon="check" disabled={isBusy} onPress={check} />
           <OutlineButton label={findLabel} icon="search" disabled={isBusy} onPress={find} />
           <OutlineButton label={text.unpair} icon="trash" disabled={isBusy} onPress={confirmUnpair} />
@@ -149,6 +147,7 @@ export function PcScreen({ strings, transcriber, snapshot }: {
           />
         </CutPanel>
       )}
+      <Text style={styles.muted}>{strings.plans.credits}</Text>
     </ScrollView>
   );
 }

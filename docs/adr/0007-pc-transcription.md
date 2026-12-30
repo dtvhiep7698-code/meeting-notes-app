@@ -1,6 +1,6 @@
 # ADR-0007: Transcript trên PC của Hiep, tách bản cá nhân và bản khóa
 
-**Status:** Accepted (Hiep, 2026-12-26). Thay phần chọn nhà cung cấp cloud của ADR-0002 cho bản cá nhân.
+**Status:** Accepted (Hiep, 2026-12-26). Thay phần chọn nhà cung cấp cloud của ADR-0002 cho bản cá nhân. Một phần được thay bằng ADR-0011 (2026-12-30).
 **Deciders:** Hiep
 
 ## Context
@@ -44,6 +44,8 @@ Cáp cần bật USB debugging và cài `adb`. Wi-Fi chỉ cần chung mạng.
 
 ### Bảo mật
 - HTTPS. Khóa CA tạo trên PC và không rời PC. App `personal` chỉ tin CA đó, nên không kết nối được máy chủ nào khác. Khi làm Google Drive phải thêm CA của hệ thống.
+- Ghép nối chỉ mở 2 phút sau khi bấm nút trên PC, và PC báo khi có điện thoại mới (2026-12-28).
+- APK ký bằng khóa riêng trong `%USERPROFILE%\.meeting-notes-signing`, qua `app/scripts/sign-apk.ps1`. Từ Android 9, cài đè lên bản ký khóa debug vẫn giữ bản ghi và ghép nối; bản ký khóa debug không cài đè ngược lại được (thử trên Android 12 ảo, 2026-12-28).
 - Mã ghép nối đổi sau mỗi lần dùng và sau 5 lần sai, rồi khóa ghép nối 60 giây (HTTP 429). Trước đó không có khóa, nên máy trong cùng mạng có thể thử mã liên tục.
 - Chỉ nhận kết nối từ địa chỉ mạng nội bộ, tối đa 32 kết nối cùng lúc. Header không lộ phiên bản Python.
 - PC chỉ lưu hash của token, điện thoại giữ token trong Android Keystore.

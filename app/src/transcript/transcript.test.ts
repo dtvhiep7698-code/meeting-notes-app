@@ -23,6 +23,11 @@ test("renames one speaker everywhere and returns to the default when cleared", (
   assert.equal(countSpeakers(renamed), 2);
 });
 
+test("leaves speaker names out when the transcript has none", () => {
+  const plain = parseTranscript({ ...raw, segments: [{ speaker: null, startMs: 61_000, endMs: 62_000, text: "Hello." }] });
+  assert.equal(transcriptText("Title", plain, labels), "Title\n\n[00:01:01] Hello.\n");
+});
+
 test("rejects broken transcripts", () => {
   for (const value of [null, [], {}, { ...raw, segments: [{ speaker: "1", startMs: 0, endMs: 1, text: "x" }] }, { ...raw, segments: [{ speaker: 1, startMs: 0, text: "x" }] }]) {
     assert.throws(() => parseTranscript(value));

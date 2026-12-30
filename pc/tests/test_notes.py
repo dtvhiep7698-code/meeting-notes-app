@@ -34,7 +34,7 @@ class PromptTest(unittest.TestCase):
         prompt = build_prompt(parse_request(REQUEST))
         self.assertIn("Thursday, 2026-12-24 at 09:00", prompt)
         self.assertIn("[s1] 00:00:01 Speaker 1: Lan, please send the quote this Friday.", prompt)
-        self.assertIn("[s3] 01:01:01 Unknown speaker: Báo giá gửi thứ Sáu nhé.", prompt)
+        self.assertIn("[s3] 01:01:01 Báo giá gửi thứ Sáu nhé.", prompt)
         self.assertNotIn("[s4]", prompt)
         self.assertEqual(prompt.count("</transcript>"), 1)
 

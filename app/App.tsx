@@ -3,9 +3,11 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Alert, AppState, BackHandler, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StartupGate } from "./src/StartupGate.tsx";
-import { pcFeature } from "./src/edition.ts";
+import { pcFeature, publicFeature } from "./src/edition.ts";
 import { formatMegabytes, formatRecordingTitle } from "./src/format.ts";
 import { useStrings } from "./src/i18n/useStrings.ts";
+import { WaitingScreen } from "./src/phone/WaitingScreen.tsx";
+import { setNotificationTitle } from "./src/phone/phoneTranscriber.ts";
 import {
   type RecordingItem,
   type RecordingReport,
@@ -18,8 +20,9 @@ import { TranscriptButton, TranscriptProgress, type TranscriptState } from "./sr
 import { TranscriptScreen } from "./src/transcript/TranscriptScreen.tsx";
 import { clearShareFiles, copyShareFile, loadTranscript } from "./src/transcript/store.ts";
 import type { Transcript } from "./src/transcript/transcript.ts";
+import { hoursLastMonth } from "./src/plans/plans.ts";
 import { loadTitles, saveTitles } from "./src/titleStore.ts";
-import { type Titles, maxTitleLength, renameRecordings, shareName, withoutTitles } from "./src/titles.ts";
+import { type Titles, maxTitleLength, renameRecordings, shareName, titleOf, withoutTitles } from "./src/titles.ts";
 import { CutPanel } from "./src/ui/CutPanel.tsx";
 import { Header } from "./src/ui/Header.tsx";
 import { Icon, type IconName } from "./src/ui/Icon.tsx";
@@ -35,25 +38,27 @@ import { colors, fonts } from "./src/ui/theme.ts";
 import { useMeetingRecorder } from "./src/useMeetingRecorder.ts";
 import { useRecordingPlayer } from "./src/useRecordingPlayer.ts";
 
-type Tab = "record" | "library" | "pc";
+type Tab = "record" | "library" | "pc" | "plans";
 type OpenTranscript = { item: RecordingItem; transcript: Transcript };
 
 const storageBlocks = 36;
 const tabs: { key: Tab; icon: IconName }[] = [
   { key: "record", icon: "mic" },
   { key: "library", icon: "folder" },
-  ...(pcFeature ? [{ key: "pc", icon: "pc" } as const] : []),
+  pcFeature ? { key: "pc", icon: "pc" } : { key: "plans", icon: "plans" },
 ];
-const transcriber = pcFeature?.transcriber ?? null;
+const transcriber = (pcFeature ?? publicFeature)!.transcriber;
 const NotesPanel = pcFeature?.NotesPanel;
 const notesWriter = pcFeature?.notes;
-const readNothing = () => null;
-const subscribeToNothing = () => () => {};
+const LockedNotes = publicFeature?.LockedNotes;
+const readPc = () => pcFeature?.link.read() ?? null;
+const subscribePc = (listener: () => void) => pcFeature?.link.subscribe(listener) ?? (() => {});
 
 function MainScreen() {
   const strings = useStrings();
   const text = strings.main;
-  const pc = useSyncExternalStore(transcriber?.subscribe ?? subscribeToNothing, transcriber?.read ?? readNothing);
+  const jobs = useSyncExternalStore(transcriber.subscribe, transcriber.read);
+  const pc = useSyncExternalStore(subscribePc, readPc);
   const [tab, setTab] = useState<Tab>("record");
   const [items, setItems] = useState<RecordingItem[]>([]);
   const [disk, setDisk] = useState({ free: 0, total: 0 });
@@ -63,6 +68,7 @@ function MainScreen() {
   const [selection, setSelection] = useState<ReadonlySet<string> | null>(null);
   const [isRenaming, setIsRenaming] = useState(false);
   const [opened, setOpened] = useState<OpenTranscript | null>(null);
+  const [waitingFor, setWaitingFor] = useState<RecordingItem | null>(null);
 
   const refresh = useCallback(() => {
     try {
@@ -74,7 +80,7 @@ function MainScreen() {
   }, [text]);
   const finishRecording = useCallback((name: string) => {
     refresh();
-    if (transcriber?.read().connection) transcriber.enqueue(name);
+    if (pcFeature && AppState.currentState === "active") transcriber.enqueue(name);
   }, [refresh]);
   const recorder = useMeetingRecorder(finishRecording);
   const player = useRecordingPlayer();
@@ -91,7 +97,7 @@ function MainScreen() {
   }, []);
 
   useEffect(() => {
-    if (!transcriber) return;
+    setNotificationTitle(strings.waiting.notification);
     const wake = () => {
       transcriber.wake();
       notesWriter?.wake();
@@ -101,7 +107,7 @@ function MainScreen() {
       if (state === "active") wake();
     });
     return () => subscription.remove();
-  }, []);
+  }, [strings]);
 
   const isSelecting = selection !== null;
   useEffect(() => {
@@ -137,7 +143,7 @@ function MainScreen() {
     const removed: string[] = [];
     try {
       for (const target of targets) {
-        transcriber?.forget(target.name);
+        transcriber.forget(target.name);
         deleteRecording(target);
         removed.push(target.name);
       }
@@ -151,7 +157,7 @@ function MainScreen() {
   };
 
   const confirmDelete = (item: RecordingItem) =>
-    Alert.alert(text.deleteQuestion, `${titles[item.name] ?? formatRecordingTitle(item.name)}${pc?.finished.has(item.name) ? `\n${text.deleteWithTranscript}` : ""}`, [
+    Alert.alert(text.deleteQuestion, `${titles[item.name] ?? formatRecordingTitle(item.name)}${jobs.finished.has(item.name) ? `\n${text.deleteWithTranscript}` : ""}`, [
       { text: text.cancel, style: "cancel" },
       {
         text: text.delete,
@@ -176,7 +182,7 @@ function MainScreen() {
       confirmDelete(chosen[0]);
       return;
     }
-    const transcriptCount = chosen.filter(({ name }) => pc?.finished.has(name)).length;
+    const transcriptCount = chosen.filter(({ name }) => jobs.finished.has(name)).length;
     const message = [transcriptCount > 0 && strings.library.deleteWithTranscripts(transcriptCount), strings.library.deleteForever].filter(Boolean).join("\n");
     Alert.alert(strings.library.deleteQuestion(chosen.length), message, [
       { text: text.cancel, style: "cancel" },
@@ -200,28 +206,30 @@ function MainScreen() {
   };
 
   const transcriptStateOf = (name: string): TranscriptState => {
-    if (!pc) return { kind: "locked" };
-    const stage = pc.stages[name];
+    const stage = jobs.stages[name];
     if (stage) return { kind: "active", stage };
-    return { kind: pc.finished.has(name) ? "done" : "none" };
+    return { kind: jobs.finished.has(name) ? "done" : "none" };
   };
 
   const openTranscriptOf = (item: RecordingItem) => {
     const state = transcriptStateOf(item.name);
-    if (state.kind === "locked") Alert.alert(strings.transcript.lockedTitle, strings.transcript.lockedMessage, [{ text: text.ok }]);
-    else if (state.kind === "done") {
+    if (state.kind === "done") {
       void attempt(strings.transcript.openFailed, () => {
         player.stop();
         setOpened({ item, transcript: loadTranscript(item.name) });
       });
-    } else if (!pc?.connection || (state.kind === "active" && state.stage.kind === "unauthorized")) setTab("pc");
-    else transcriber?.enqueue(item.name);
+    } else {
+      transcriber.enqueue(item.name);
+      setWaitingFor(item);
+    }
   };
 
   const closeTranscript = useCallback(() => {
     player.stop();
     setOpened(null);
   }, [player.stop]);
+
+  const closeWaiting = useCallback(() => setWaitingFor(null), []);
 
   const isRecording = recorder.phase === "recording";
   const usedRatio = disk.total > 0 ? 1 - disk.free / disk.total : 0;
@@ -248,7 +256,7 @@ function MainScreen() {
             stage={transcriptState.stage}
             strings={strings.transcript}
             onPress={() => openTranscriptOf(item)}
-            onCancel={() => transcriber?.cancel(item.name)}
+            onCancel={() => transcriber.cancel(item.name)}
           />
         )}
         onPlay={(startMs) => void player.play(item, startMs)}
@@ -284,15 +292,49 @@ function MainScreen() {
                 canPlay={!busy}
                 onPlay={(startMs) => void player.play(opened.item, startMs)}
               />
+            ) : LockedNotes ? () => (
+              <LockedNotes
+                strings={strings.plans}
+                onSeePlans={() => {
+                  closeTranscript();
+                  openTab("plans");
+                }}
+              />
             ) : null}
             onPlay={(startMs) => void player.play(opened.item, startMs)}
             onStop={player.stop}
-            onRedo={(speakerCount) => {
+            onRedo={() => {
               closeTranscript();
-              if (pc?.connection) transcriber?.enqueue(opened.item.name, speakerCount);
-              else setTab("pc");
+              transcriber.enqueue(opened.item.name);
+              setWaitingFor(opened.item);
             }}
             onClose={closeTranscript}
+          />
+        </SafeAreaView>
+      </SafeAreaProvider>
+    );
+  }
+
+  if (waitingFor) {
+    const state = transcriptStateOf(waitingFor.name);
+    return (
+      <SafeAreaProvider>
+        <SafeAreaView style={styles.screen}>
+          <WaitingScreen
+            title={titleOf(titles, waitingFor.name)}
+            stage={state.kind === "active" ? state.stage : null}
+            strings={strings}
+            footer={publicFeature && <publicFeature.WaitingAd label={strings.waiting.ad} />}
+            onRetry={() => transcriber.enqueue(waitingFor.name)}
+            onCancel={() => {
+              transcriber.cancel(waitingFor.name);
+              closeWaiting();
+            }}
+            onOpen={() => {
+              closeWaiting();
+              openTranscriptOf(waitingFor);
+            }}
+            onClose={closeWaiting}
           />
         </SafeAreaView>
       </SafeAreaProvider>
@@ -302,7 +344,7 @@ function MainScreen() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.screen}>
-        <Header status={strings.status[recorder.phase]} isBusy={busy} tag={pc?.connection ? "MNS // OWN PC ONLY" : "MNS // LOCAL ONLY"} />
+        <Header status={strings.status[recorder.phase]} isBusy={busy} tag={pc ? "MNS // OWN PC ONLY" : publicFeature ? "RMN // LOCAL ONLY" : "MNS // LOCAL ONLY"} />
 
         <View style={styles.body}>
           <ScreenFrame />
@@ -311,7 +353,7 @@ function MainScreen() {
               {alert}
               <CutPanel tone="alert" cut={8} style={styles.notice}>
                 <Icon name="warning" size={22} color={colors.red} />
-                <Text style={styles.noticeText}>{text.consent} {pc?.connection ? text.goesToPc : text.staysOnDevice}</Text>
+                <Text style={styles.noticeText}>{text.consent} {pc ? text.goesToPc : text.staysOnDevice}</Text>
               </CutPanel>
 
               {!isRecording && (
@@ -339,8 +381,10 @@ function MainScreen() {
                 </>
               )}
             </ScrollView>
-          ) : tab === "pc" && pcFeature && pc && transcriber ? (
-            <pcFeature.PcScreen strings={strings} transcriber={transcriber} snapshot={pc} />
+          ) : tab === "pc" && pcFeature ? (
+            <pcFeature.PcScreen strings={strings} link={pcFeature.link} connection={pc} />
+          ) : tab === "plans" && publicFeature ? (
+            <publicFeature.PlansScreen strings={strings.plans} hours={hoursLastMonth(items, new Date())} />
           ) : (
             <View style={styles.body}>
               <LibraryBar
