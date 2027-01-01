@@ -53,6 +53,7 @@ foreach ($file in $voiceFiles.Keys) {
 if (-not (Test-Path (Join-Path $whisper "model.bin"))) {
     try {
         Invoke-Step { & $python -I -c "import sys; from huggingface_hub import snapshot_download; snapshot_download('dropbox-dash/faster-whisper-large-v3-turbo', local_dir=sys.argv[1])" $whisper }
+        if (-not (Test-Path (Join-Path $whisper "model.bin"))) { throw "The Whisper model was not downloaded. Check the connection and run setup again." }
     } finally {
         Get-ChildItem (Join-Path $whisper ".cache") -Recurse -Filter "*.incomplete" -ErrorAction SilentlyContinue | Remove-Item
     }
