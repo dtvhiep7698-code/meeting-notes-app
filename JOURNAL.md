@@ -4,6 +4,13 @@ Mục mới nhất ở trên. Mỗi pull request có một mục. Không sửa m
 
 Không ghi nội dung cuộc họp, tên người tham gia hay khóa vào đây: repo này công khai.
 
+## 2026-12-31: Kiểm tra cấu hình trước khi cài phần PC
+
+- **Đã làm:** `pc/setup.ps1` kiểm tra Windows, loại chip, RAM và dung lượng trống trước khi tải. Không đạt hoặc không đọc được thì báo rõ và không tải gì. Tải lỗi giữa chừng thì xóa phần tải dở.
+- **Quyết định:** ngưỡng là 16 GB RAM vì mới thử trên máy 16 GB, và 10 GB trống vì bản cài chiếm khoảng 6,5 GB. Card NVIDIA không bắt buộc, vì app chạy được bằng CPU.
+- **Sửa lỗi:** mất mạng sau một lần tải dở thì `setup.ps1` từng báo "Ready" dù chưa có model. Giờ nó báo lỗi.
+- **Kiểm tra:** test cho máy đạt, thiếu từng mục và không đọc được thông số. Cài thật vào một thư mục trống: đạt, khoảng 2,5 phút. Thử mất kết nối: báo lỗi và không để lại phần tải dở.
+
 ## 2026-12-30: Nhật ký
 
 - **Đã làm:** thêm nhật ký này. Các mục bên dưới được viết lại từ lịch sử git và các pull request.

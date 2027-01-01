@@ -20,6 +20,19 @@ function Invoke-Step([scriptblock]$Command) {
     if ($LASTEXITCODE -ne 0) { throw "Step failed with exit code ${LASTEXITCODE}: $Command" }
 }
 
+. (Join-Path $PSScriptRoot "check-pc.ps1")
+$specs = Get-PcSpecs $installRoot
+$minimum = Get-Content (Join-Path $PSScriptRoot "minimum-specs.json") -Raw | ConvertFrom-Json
+$problems = @(Get-PcProblems $specs $minimum)
+if ($problems) {
+    Write-Host "This PC does not meet the requirements. Nothing was downloaded."
+    $problems | ForEach-Object { Write-Host "- $_" }
+    exit 1
+}
+if ($specs.graphics -notmatch "NVIDIA") {
+    Write-Host "No NVIDIA graphics card was found. The app will use the processor, which is slower."
+}
+
 New-Item -ItemType Directory -Force $voices, (Split-Path $certificate) | Out-Null
 if (-not (Test-Path $python)) {
     Invoke-Step { uv venv --managed-python --python 3.12 (Join-Path $installRoot "venv") }
@@ -29,12 +42,21 @@ Invoke-Step { uv pip install --python $python -r (Join-Path $PSScriptRoot "requi
 foreach ($file in $voiceFiles.Keys) {
     $target = Join-Path $voices $file
     if (Test-Path $target) { continue }
-    Invoke-Step { curl.exe -fsSL --retry 5 -o "$target.part" "$voiceModels/$file" }
-    if ((Get-FileHash "$target.part" -Algorithm SHA256).Hash -ne $voiceFiles[$file]) { throw "$file does not match its checksum" }
-    Move-Item "$target.part" $target
+    try {
+        Invoke-Step { curl.exe -fsSL --retry 5 -o "$target.part" "$voiceModels/$file" }
+        if ((Get-FileHash "$target.part" -Algorithm SHA256).Hash -ne $voiceFiles[$file]) { throw "$file does not match its checksum" }
+        Move-Item "$target.part" $target
+    } finally {
+        Remove-Item "$target.part" -ErrorAction SilentlyContinue
+    }
 }
 if (-not (Test-Path (Join-Path $whisper "model.bin"))) {
-    Invoke-Step { & $python -I -c "import sys; from huggingface_hub import snapshot_download; snapshot_download('dropbox-dash/faster-whisper-large-v3-turbo', local_dir=sys.argv[1])" $whisper }
+    try {
+        Invoke-Step { & $python -I -c "import sys; from huggingface_hub import snapshot_download; snapshot_download('dropbox-dash/faster-whisper-large-v3-turbo', local_dir=sys.argv[1])" $whisper }
+        if (-not (Test-Path (Join-Path $whisper "model.bin"))) { throw "The Whisper model was not downloaded. Check the connection and run setup again." }
+    } finally {
+        Get-ChildItem (Join-Path $whisper ".cache") -Recurse -Filter "*.incomplete" -ErrorAction SilentlyContinue | Remove-Item
+    }
 }
 Push-Location $PSScriptRoot
 try {
