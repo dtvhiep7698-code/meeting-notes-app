@@ -36,7 +36,7 @@ transcript text ----------Wi-Fi/HTTPS--> Gemma 4 E4B (or Claude API) -> notes
 
 ## Set up the PC app
 
-Requirements: Windows and [uv](https://docs.astral.sh/uv/). Developed on an NVIDIA RTX 2060 (6 GB) with 16 GB RAM; other hardware is untested.
+Requirements: [uv](https://docs.astral.sh/uv/), Windows 10 version 1903 or later on an x64 processor, 16 GB RAM and 10 GB of free disk space. `setup.ps1` checks the PC first and downloads nothing if it falls short. The limits are in `pc/minimum-specs.json`. An NVIDIA card is optional but faster. Developed on an RTX 2060 (6 GB) with 16 GB RAM; other hardware is untested.
 
 1. Install the Python packages, the speech models and a local certificate:
 
