@@ -4,6 +4,13 @@ Mục mới nhất ở trên. Mỗi pull request có một mục. Không sửa m
 
 Không ghi nội dung cuộc họp, tên người tham gia hay khóa vào đây: repo này công khai.
 
+## 2026-12-31: Giá mới cho Red Memo Note
+
+- **Đã làm:** màn hình gói hiện giá mới: Basic $5.99/tháng hoặc $59.99/năm, Pro $14.99/tháng hoặc $149.99/năm. Số giờ giữ nguyên 20 và 60.
+- **Quyết định:** Hiep chốt giá mới vì giá cũ chưa tính chi phí tách người nói.
+- **Kiểm tra:** kiểm tra kiểu và 78 test app đạt. Bốn mức giá hiện đúng trên Android 12 ảo, app không crash. Chưa thử trên điện thoại thật.
+- **Tiếp theo:** các gói vẫn chưa bán được. Cần backend, đăng nhập và Google Play Billing trước.
+
 ## 2026-12-31: Kiểm tra cấu hình trước khi cài phần PC
 
 - **Đã làm:** `pc/setup.ps1` kiểm tra Windows, loại chip, RAM và dung lượng trống trước khi tải. Không đạt hoặc không đọc được thì báo rõ và không tải gì. Tải lỗi giữa chừng thì xóa phần tải dở.
