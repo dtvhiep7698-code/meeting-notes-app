@@ -3,6 +3,14 @@ from datetime import date, timedelta
 
 ENGLISH_DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 VIETNAMESE_DAYS = {"hai": 0, "ba": 1, "tư": 2, "năm": 3, "sáu": 4, "bảy": 5, "2": 0, "3": 1, "4": 2, "5": 3, "6": 4, "7": 5}
+VIETNAMESE_UNITS = ("một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín")
+VIETNAMESE_NUMBERS = {
+    **{word: number for number, word in enumerate(VIETNAMESE_UNITS, 1)}, "tư": 4, "giêng": 1, "chạp": 12, "mười": 10,
+    **{f"mười {word}": 10 + number for number, word in enumerate(VIETNAMESE_UNITS, 1)}, "mười lăm": 15,
+    "hai mươi": 20, **{f"hai mươi {word}": 20 + number for number, word in enumerate(VIETNAMESE_UNITS, 1)},
+    "hai mươi mốt": 21, "hai mươi tư": 24, "hai mươi lăm": 25, "ba mươi": 30, "ba mươi mốt": 31,
+}
+SPOKEN_NUMBER = re.compile(rf"\b(ngày|mùng|mồng|tháng) ({'|'.join(sorted(VIETNAMESE_NUMBERS, key=len, reverse=True))})\b")
 MONTHS = (
     "january", "february", "march", "april", "may", "june",
     "july", "august", "september", "october", "november", "december",
@@ -88,6 +96,7 @@ def deadline_date(text: str | None, meeting: date | None) -> str | None:
     if not text or meeting is None:
         return None
     words = " ".join(re.findall(r"\w+", text.casefold()))
+    words = SPOKEN_NUMBER.sub(lambda match: f"{match[1]} {VIETNAMESE_NUMBERS[match[2]]}", words)
     found = _calendar_dates(words, meeting) or _relative_dates(words, meeting) | _weekday_dates(words, meeting)
     only = next(iter(found)) if len(found) == 1 else None
     return only.isoformat() if only else None

@@ -13,6 +13,8 @@ CASES = {
     "trước thứ Ba tuần sau": "2026-12-29", "thứ Sáu này": "2026-12-25", "thứ 6 tuần sau": "2027-01-01", "chủ nhật": "2026-12-27", "thứ Hai": "2026-12-28",
     "by January eighth": "2027-01-08", "January 8th": "2027-01-08", "January 8, 2027": "2027-01-08", "the 15th of January": "2027-01-15",
     "the twenty eighth of January": "2027-01-28", "January twenty-eighth": "2027-01-28", "ngày 5 tháng 1": "2027-01-05", "December 24": "2026-12-24",
+    "ngày mười lăm tháng một": "2027-01-15", "trước ngày hai mươi mốt tháng giêng": "2027-01-21", "mùng năm tháng hai": "2027-02-05",
+    "ngày ba mươi tháng tư": "2027-04-30", "ngày ba mươi tháng hai": None, "cuối tháng một": None, "ngày mười lăm": None,
     "December 1st": None, "February 30": None, "Friday, January 8th": "2027-01-08",
     "in two weeks": "2027-01-07", "within 3 days": "2026-12-27",
     "Monday or Tuesday": None, "before the release": None, "soon": None, "the end of January": None, "in January 2027": None, "chị Mai": None, "": None,

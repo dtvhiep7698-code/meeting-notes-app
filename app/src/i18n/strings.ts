@@ -199,6 +199,7 @@ const en = {
   waiting: {
     leave: "You can go back or switch to another app. The transcript continues and is saved with the recording.",
     quality: "The audio is not sent anywhere. Works with English speech, best when people speak near the phone.",
+    qualityBilingual: "The audio is not sent anywhere. Works with English and Vietnamese speech, best when people speak near the phone.",
     ad: "Advertisement",
     notification: "Creating transcript",
   },
@@ -425,6 +426,7 @@ const vi: Strings = {
   waiting: {
     leave: "Bạn có thể quay lại hoặc mở app khác. Transcript vẫn chạy tiếp và được lưu cùng bản ghi.",
     quality: "Audio không gửi đi đâu. Dùng cho tiếng Anh, tốt nhất khi người nói ở gần điện thoại.",
+    qualityBilingual: "Audio không gửi đi đâu. Dùng cho tiếng Anh và tiếng Việt, tốt nhất khi người nói ở gần điện thoại.",
     ad: "Quảng cáo",
     notification: "Đang tạo transcript",
   },

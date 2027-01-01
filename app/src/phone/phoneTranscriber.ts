@@ -1,6 +1,7 @@
 import { requireNativeModule } from "expo";
 import { Directory, File, Paths } from "expo-file-system";
 import { type JobStatus, PcError } from "../transcript/pcClient.ts";
+import { pickSpokenLanguage } from "../transcript/spokenLanguage.ts";
 import { deleteTranscript, listTranscripts, loadQueue, saveQueue, saveTranscript } from "../transcript/store.ts";
 import { type Transcriber, createTranscriber } from "../transcript/transcriber.ts";
 
@@ -34,7 +35,7 @@ export const createPhoneTranscriber = (forgetNotes: (name: string) => void): Tra
     deleteTranscript(name);
   },
   readJob: async (_, jobId) => phone.read(jobId),
-  readResult: async (_, jobId) => JSON.parse(phone.result(jobId)),
+  readResult: async (_, jobId) => pickSpokenLanguage(JSON.parse(phone.result(jobId))),
   removeJob: async (_, jobId) => phone.remove(jobId),
   createJobId: () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
   async upload(_, { name, jobId }) {

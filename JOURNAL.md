@@ -4,6 +4,13 @@ Mục mới nhất ở trên. Mỗi pull request có một mục. Không sửa m
 
 Không ghi nội dung cuộc họp, tên người tham gia hay khóa vào đây: repo này công khai.
 
+## 2027-01-01: Transcript tiếng Việt cho Meeting Notes (0.11.0)
+
+- **Đã làm:** bản `personal` tạo transcript tiếng Việt ngay trên điện thoại và tự nhận từng đoạn là tiếng Anh hay tiếng Việt. Phần PC hiểu ngày hạn viết bằng chữ, như "ngày mười lăm tháng một".
+- **Quyết định:** dùng Zipformer vì sai ít và giấy phép cho phép dùng thương mại. Chạy lần lượt từng model để máy ít RAM không bị tắt app. Bản `public` không đổi ([ADR-0012](docs/adr/0012-vietnamese-on-phone.md)).
+- **Kiểm tra:** 84 test app và 69 test PC đạt. Trên Android 12 ảo: tiếng Việt sai 14,4% số từ, tiếng Anh giống bản cũ từng chữ, không crash. Gemma viết đúng ghi chú từ một cuộc họp giả bằng tiếng Việt. Chưa thử trên điện thoại thật.
+- **Tiếp theo:** Hiep thử APK 0.11.0 với một cuộc họp tiếng Việt thật.
+
 ## 2026-12-31: Giá mới cho Red Memo Note
 
 - **Đã làm:** màn hình gói hiện giá mới: Basic $5.99/tháng hoặc $59.99/năm, Pro $14.99/tháng hoặc $149.99/năm. Số giờ giữ nguyên 20 và 60.

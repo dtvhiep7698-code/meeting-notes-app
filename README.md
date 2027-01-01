@@ -1,14 +1,14 @@
 # Meeting Notes
 
-Record a meeting on an Android phone, get a transcript with speakers and timestamps, and turn it into structured notes. English transcripts are made on the phone itself. In the personal edition, your own Windows PC writes the notes.
+Record a meeting on an Android phone, get a transcript with speakers and timestamps, and turn it into structured notes. Transcripts are made on the phone itself, in English, and also in Vietnamese in the personal edition. There, your own Windows PC writes the notes.
 
-> Status: work in progress (0.10.0). Tested mostly on an Android 12 emulator, partly on a real Android 12 phone. AI notes have not been tried on a real meeting yet.
+> Status: work in progress (0.11.0). Tested mostly on an Android 12 emulator, partly on a real Android 12 phone. AI notes have not been tried on a real meeting yet.
 
 ## Features
 
 - Records to the phone first, with no network needed
 - Playback with a seek bar, rename, multi-select and delete
-- Offline English transcript with timestamps, made on the phone, without speaker labels
+- Offline transcript with timestamps, made on the phone, without speaker labels. English, and in the personal edition also Vietnamese, detected per passage
 - AI notes in English: summary, decisions and action items. Owners and deadlines that were not stated stay empty
 - App language follows the phone: Vietnamese or English
 
@@ -31,7 +31,7 @@ transcript text ----------Wi-Fi/HTTPS--> Gemma 4 E4B (or Claude API) -> notes
 
 | Edition | What it adds to the offline transcript |
 |---|---|
-| `personal` | AI notes, written on your own PC. No ads |
+| `personal` | Vietnamese speech, and AI notes written on your own PC. No ads |
 | `public` (Red Memo Note) | AI notes belong to paid plans that are not on sale yet. Shows a test ad while you wait |
 
 ## Set up the PC app
@@ -57,7 +57,7 @@ Run `pc\setup.ps1` first. It creates `app/certs/pc-ca.pem`, which ties a persona
 cd app
 npm ci
 export EXPO_PUBLIC_EDITION=personal   # or public
-npm run speech-model                  # about 200 MB, needs JAVA_HOME
+npm run speech-model                  # about 260 MB, needs JAVA_HOME
 npx expo prebuild --platform android --clean
 cd android
 ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a

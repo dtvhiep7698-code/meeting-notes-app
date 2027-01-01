@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect } from "react";
 import { BackHandler, ScrollView, StyleSheet, Text, View } from "react-native";
+import { pcFeature } from "../edition.ts";
 import type { Strings } from "../i18n/strings.ts";
 import { TranscriptProgress } from "../transcript/TranscriptBar.tsx";
 import type { JobStage } from "../transcript/runJob.ts";
@@ -38,7 +39,7 @@ export function WaitingScreen({ title, stage, strings, footer, onRetry, onCancel
             <>
               <TranscriptProgress stage={stage} strings={strings.transcript} onPress={onRetry} onCancel={onCancel} />
               {stage.kind !== "failed" && <Text style={styles.muted}>{strings.waiting.leave}</Text>}
-              <Text style={styles.muted}>{strings.waiting.quality}</Text>
+              <Text style={styles.muted}>{pcFeature ? strings.waiting.qualityBilingual : strings.waiting.quality}</Text>
             </>
           ) : (
             <OutlineButton label={strings.transcript.open} icon="text" onPress={onOpen} />
