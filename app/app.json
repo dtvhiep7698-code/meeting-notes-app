@@ -2,14 +2,14 @@
   "expo": {
     "name": "Meeting Notes",
     "slug": "meeting-notes",
-    "version": "0.10.0",
+    "version": "0.11.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "platforms": [
       "android"
     ],
     "android": {
-      "versionCode": 14,
+      "versionCode": 15,
       "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#0a0a0b",

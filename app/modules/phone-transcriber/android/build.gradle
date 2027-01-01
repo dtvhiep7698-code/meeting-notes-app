@@ -8,6 +8,9 @@ version = '1.0.0'
 
 android {
   namespace "com.meetingnotes.phonetranscriber"
+  if (System.getenv('EXPO_PUBLIC_EDITION') == 'personal') {
+    sourceSets.main.assets.srcDirs += 'src/personal/assets'
+  }
   defaultConfig {
     versionCode 1
     versionName '1.0.0'
