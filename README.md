@@ -1,8 +1,8 @@
 # Meeting Notes
 
-Record a meeting on an Android phone, get a transcript with speakers and timestamps, and turn it into structured notes. Transcripts are made on the phone itself, in English, and also in Vietnamese in the personal edition. There, your own Windows PC writes the notes.
+Record a meeting on an Android phone, get a transcript with speakers and timestamps, and turn it into structured notes. Transcripts are made on the phone itself, in English, and also in Vietnamese in the personal edition. There, your own Windows PC writes the notes. In the public edition a small AI model on the phone writes them.
 
-> Status: work in progress (0.11.0). Tested mostly on an Android 12 emulator, partly on a real Android 12 phone. AI notes have not been tried on a real meeting yet.
+> Status: work in progress (0.12.0). Tested mostly on an Android 12 emulator, partly on a real Android 12 phone. AI notes have not been tried on a real meeting yet.
 
 ## Features
 
@@ -32,7 +32,9 @@ transcript text ----------Wi-Fi/HTTPS--> Gemma 4 E4B (or Claude API) -> notes
 | Edition | What it adds to the offline transcript |
 |---|---|
 | `personal` | Vietnamese speech, and AI notes written on your own PC. No ads |
-| `public` (Red Memo Note) | AI notes belong to paid plans that are not on sale yet. Shows a test ad while you wait |
+| `public` (Red Memo Note) | Free prototype. AI notes written on the phone after a one-time 1.05 GB download. No account, server, payments or ads |
+
+AI notes on the phone need Android 11, a 64-bit processor, 4 GB of RAM and about 2 GB of free storage. The app checks this before it downloads anything. The limits are in `app/src/summary/model.ts`. Phones below them still record and make transcripts.
 
 ## Set up the PC app
 
@@ -85,13 +87,13 @@ cd pc; & "$HOME\.meeting-notes-pc\venv\Scripts\python.exe" -m unittest discover 
 
 - Audio stays on the phone. With Gemma, the transcript text goes only from the phone to your PC.
 - With Claude, the transcript text is sent to Anthropic. Audio and the speaker names you type are not.
-- In the public edition, transcripts stay on the phone too. Google's ad service is contacted only on the waiting screen, for non-personalized ads.
+- In the public edition, transcripts and notes stay on the phone too. The only connection is the download of the AI model from Hugging Face, when you ask for it.
 - Meeting content is not logged. API keys and the certificate's private key stay on the PC, outside this repository.
 - Tell everyone in the meeting before you record.
 
 ## Not done yet
 
-Search and view by day, editing transcripts and notes, Google Drive upload, cloud backend, sign-in and payments for the public edition, live translation, iOS.
+Search and view by day, editing transcripts and notes, Google Drive upload, cloud backend, speaker labels, sign-in and payments for the public edition, live translation, iOS.
 
 ## How it was built
 
@@ -99,4 +101,4 @@ Product direction, decisions and real-device testing by the project owner. Code 
 
 ## License
 
-No license has been chosen for this project, so all rights are reserved. `app/LICENSE` is the MIT license of the Expo template the app started from.
+No license has been chosen for this project, so all rights are reserved. `app/LICENSE` is the MIT license of the Expo template the app started from. The AI notes model is LFM3 1.7B by Liquid AI, under the LFM Open License 1.0, which is shown in the app.

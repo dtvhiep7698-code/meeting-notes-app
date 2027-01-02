@@ -53,3 +53,13 @@ export function loadPending(): PendingNotes {
 export function savePending(pending: PendingNotes): void {
   write(pendingName, pending);
 }
+
+const startedName = "started";
+
+export function saveStarted(jobId: string): void {
+  write(startedName, jobId);
+}
+
+export const loadStarted = () => readJson(startedName);
+
+export const clearStarted = () => deleteNotes(startedName);

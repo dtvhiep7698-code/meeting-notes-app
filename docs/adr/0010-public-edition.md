@@ -1,6 +1,6 @@
 # ADR-0010: Bản public: transcript offline, các gói và quảng cáo
 
-**Status:** Accepted (Hiep, 2026-12-29), phần backend và thanh toán chưa làm
+**Status:** Accepted (Hiep, 2026-12-29). Từ 0.12.0, ADR-0013 thay phần gói, quảng cáo và summary (Hiep, 2027-01-01)
 **Date:** 2026-12-29
 **Deciders:** Hiep
 

@@ -12,8 +12,8 @@ Ghi âm cuộc họp (điện thoại trước, thiết bị riêng sau) → lư
 Chi tiết và lý do trong `docs/adr/`. ADR-0001 và ADR-0002 còn chờ kết quả thực tế.
 - Ghi âm: `expo-audio`, một file AAC ADTS liên tục trong thư mục document (ADR-0001, chờ spike).
 - **Ngôn ngữ: tiếng Anh là chính, tiếng Việt là phụ** (Hiep, 2026-12-25). Áp dụng cho STT, benchmark, dữ liệu mẫu. Notes luôn viết bằng tiếng Anh.
-- **Hai bản app** (Hiep, 2026-12-26): `personal` tạo transcript trên điện thoại và gửi văn bản sang PC của Hiep qua Wi-Fi để viết ghi chú (ADR-0011, Hiep, 2026-12-30), nhận tiếng Anh và tiếng Việt (ADR-0012, 2027-01-01); `public` có transcript tiếng Anh offline trên máy, còn transcript tách người nói và summary dành cho gói trả phí (ADR-0010).
-- **Bản public** (Hiep, 2026-12-29): tên app là **Red Memo Note** (Hiep, 2026-12-30), bản `personal` vẫn là Meeting Notes. Mở bán đầu tiên ở Mỹ. Quảng cáo hiện lúc chờ ở mọi gói. Người dùng tự chọn summary tiếng Anh hoặc tiếng Việt. Giá (Hiep, 2026-12-31): Basic $5.99/tháng hoặc $59.99/năm, Pro $14.99/tháng hoặc $149.99/năm.
+- **Hai bản app** (Hiep, 2026-12-26): `personal` tạo transcript trên điện thoại và gửi văn bản sang PC của Hiep qua Wi-Fi để viết ghi chú (ADR-0011, Hiep, 2026-12-30), nhận tiếng Anh và tiếng Việt (ADR-0012, 2027-01-01); `public` có transcript tiếng Anh offline và ghi chú AI viết ngay trên máy (ADR-0010, ADR-0013).
+- **Bản public** (Hiep, 2026-12-29): tên app là **Red Memo Note** (Hiep, 2026-12-30), bản `personal` vẫn là Meeting Notes. Chỉ mở ở Mỹ trước. **Hiện là bản mẫu miễn phí** (Hiep, 2027-01-01): không có máy chủ, đăng nhập, thanh toán, tách người nói hay quảng cáo, màn hình giá đã gỡ. Chỉ làm gói trả phí khi bản mẫu có người dùng. Giá dự kiến (Hiep, 2026-12-31): Basic $5.99/tháng hoặc $59.99/năm, Pro $14.99/tháng hoặc $149.99/năm.
 - Ngôn ngữ app theo ngôn ngữ máy: tiếng Việt nếu máy đặt tiếng Việt, còn lại là tiếng Anh. Mọi chữ hiển thị nằm trong `app/src/i18n/strings.ts`.
 - LLM summary: `claude-opus-5-6` làm mốc, so sánh mù với model rẻ hơn (ADR-0003). Bản `personal`: app PC viết ghi chú bằng Gemma 4 E4B chạy ngay trên PC (mặc định, ADR-0009), hoặc bằng Claude API với key chỉ nằm trên PC (ADR-0008). Không gọi API của LM Studio vì nó ghi nội dung cuộc họp vào log. PC chỉ chứa một model: app PC gỡ model của LM Studio (Jarvis đang dùng), viết xong thì nạp lại (`lm_studio.py`, ADR-0011).
 - Đổi tên bản ghi (Hiep, 2026-12-26): tên mới lưu riêng trong `titles.json`, không đổi tên file. Transcript, ghi chú và hàng đợi đều khóa theo tên file gốc. Đổi nhiều bản thì thêm `_1`, `_2`... từ cũ đến mới.
@@ -41,6 +41,8 @@ Chi tiết và lý do trong `docs/adr/`. ADR-0001 và ADR-0002 còn chờ kết 
 - Trong `app/`: `npm test`, `npm run typecheck`, `npx expo-doctor`.
 - Chọn bản khi build: `EXPO_PUBLIC_EDITION=personal` hoặc `public`, rồi `npx expo prebuild --clean`. Không đặt thì ra `public`. Cả hai bản cần `npm run speech-model` trước (tải model, không đưa vào repo).
 - Trong `pc/`: `setup.ps1` cài mọi thứ và chép chứng chỉ sang `app/certs/`, `MeetingNotesPC.vbs` mở app. Sau khi sửa code PC phải đóng và mở lại app PC, vì tiến trình con nạp code mới từ đĩa. Test: `& "$HOME\.meeting-notes-pc\venv\Scripts\python.exe" -m unittest discover -s tests -t .`
+- `npm ci` cần `RNLLAMA_SKIP_POSTINSTALL=1`. `llama.rn` được biên dịch từ mã nguồn, nên không cần bản dựng sẵn mà nó tải về. Trong Git Bash bước đó còn bị lỗi giải nén.
+- Máy ảo x86_64 nhận cả ABI arm64, nên `llama.rn` dùng thư viện dự phòng rất chậm. Đừng lấy tốc độ trên máy ảo để nói về điện thoại.
 - Bundle local cần đường dẫn thư mục ngắn: Windows giới hạn 260 ký tự, nếu quá sẽ báo `hermesc.exe ENOENT`.
 
 ## Tài liệu
@@ -58,6 +60,6 @@ Chi tiết và lý do trong `docs/adr/`. ADR-0001 và ADR-0002 còn chờ kết 
 - [x] Bước 4a: Bản personal tạo transcript trên máy, PC chỉ viết ghi chú và mượn rồi trả model của Jarvis (0.10.0, ADR-0011). Đạt trên Android 12 ảo với PC thật, chờ Hiep thử trên máy thật
 - [x] Bước 4a2: Transcript tiếng Việt trên máy cho bản personal (0.11.0, ADR-0012). Đạt trên Android 12 ảo, chờ Hiep thử trên máy thật
 - [ ] Bước 4b: Đã có đổi tên, chọn nhiều để đổi tên hoặc xóa (0.7.0). Còn xem theo ngày, tìm kiếm, sửa, đánh dấu, tự xóa audio
-- [ ] Bước 4c: Bản public. Đã có transcript offline, màn hình gói và quảng cáo thử (0.9.0, ADR-0010). Còn backend, đăng nhập, thanh toán, ID quảng cáo thật
+- [ ] Bước 4c: Bản public. Đã có transcript offline (0.9.0, ADR-0010) và ghi chú AI trên máy (0.12.0, ADR-0013). Còn chờ Hiep thử trên Moto G Play 2024, rồi chính sách riêng tư và test kín trên Play
 - [ ] Bước 5: Google Drive OAuth + resumable upload
 - [ ] Bước 6: Privacy, xóa dữ liệu, đóng gói (TestFlight / Play internal testing)

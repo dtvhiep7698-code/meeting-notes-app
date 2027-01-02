@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from "react";
+import { useEffect } from "react";
 import { BackHandler, ScrollView, StyleSheet, Text, View } from "react-native";
 import { pcFeature } from "../edition.ts";
 import type { Strings } from "../i18n/strings.ts";
@@ -9,11 +9,10 @@ import { OutlineButton } from "../ui/OutlineButton.tsx";
 import { IconButton } from "../ui/TacticalButton.tsx";
 import { colors, fonts } from "../ui/theme.ts";
 
-export function WaitingScreen({ title, stage, strings, footer, onRetry, onCancel, onOpen, onClose }: {
+export function WaitingScreen({ title, stage, strings, onRetry, onCancel, onOpen, onClose }: {
   title: string;
   stage: JobStage | null;
   strings: Strings;
-  footer: ReactNode;
   onRetry: () => void;
   onCancel: () => void;
   onOpen: () => void;
@@ -45,7 +44,6 @@ export function WaitingScreen({ title, stage, strings, footer, onRetry, onCancel
             <OutlineButton label={strings.transcript.open} icon="text" onPress={onOpen} />
           )}
         </CutPanel>
-        {footer}
       </ScrollView>
     </View>
   );

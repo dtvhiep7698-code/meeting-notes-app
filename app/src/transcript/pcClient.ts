@@ -6,12 +6,12 @@ export type JobStatus =
   | { status: "queued" | "transcribing" | "done"; progress: number }
   | { status: "failed"; error: string };
 
-export type NotesEngine = "gemma" | "claude";
+export type NotesEngine = "gemma" | "claude" | "phone";
 
 export type NotesReply = { status: "writing"; progress?: number } | { status: "done"; notes: unknown } | { status: "failed"; error: string };
 
 export class PcError extends Error {
-  readonly kind: "offline" | "unauthorized" | "wrongCode" | "locked" | "missing" | "noKey" | "engineChanged" | "busy" | "rejected";
+  readonly kind: "offline" | "unauthorized" | "wrongCode" | "locked" | "missing" | "noKey" | "engineChanged" | "busy" | "stopped" | "rejected";
 
   constructor(kind: PcError["kind"], detail: string = kind) {
     super(detail);

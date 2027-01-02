@@ -4,6 +4,7 @@ const slimProperties = {
   "expo.gif.enabled": "false",
   "expo.webp.enabled": "false",
   "android.enableShrinkResourcesInReleaseBuilds": "true",
+  rnllamaVariants: "rnllama,rnllama_v8,rnllama_v8_2_dotprod,rnllama_v8_2_dotprod_i8mm",
 };
 
 module.exports = function withSlimAndroid(config) {

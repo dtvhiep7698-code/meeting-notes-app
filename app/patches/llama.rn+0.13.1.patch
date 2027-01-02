@@ -1,0 +1,27 @@
+diff --git a/node_modules/llama.rn/android/build.gradle b/node_modules/llama.rn/android/build.gradle
+index 974aa85..dc49fea 100644
+--- a/node_modules/llama.rn/android/build.gradle
++++ b/node_modules/llama.rn/android/build.gradle
+@@ -31,7 +31,7 @@ if (appProject != null) {
+       description = "Copies llama.rn Hexagon HTP libraries into the host application's assets directory."
+ 
+       onlyIf {
+-        if (!htpLibSourceDir.exists()) {
++        if (true) {
+           logger.info("llama.rn: No HTP libraries found at ${htpLibSourceDir.absolutePath}, skipping asset sync")
+           return false
+         }
+diff --git a/node_modules/llama.rn/cpp/rn-llama.h b/node_modules/llama.rn/cpp/rn-llama.h
+index 1862971..ccf886f 100644
+--- a/node_modules/llama.rn/cpp/rn-llama.h
++++ b/node_modules/llama.rn/cpp/rn-llama.h
+@@ -367,7 +367,8 @@ extern bool rnllama_verbose;
+ 
+ #define LOG_ERROR(MSG, ...) log("ERROR", __func__, __LINE__, MSG, ##__VA_ARGS__)
+ #define LOG_WARNING(MSG, ...) log("WARNING", __func__, __LINE__, MSG, ##__VA_ARGS__)
+-#define LOG_INFO(MSG, ...) log("INFO", __func__, __LINE__, MSG, ##__VA_ARGS__)
++// Off: it prints the prompt tokens, which hold meeting text.
++#define LOG_INFO(MSG, ...)
+ 
+ } // namespace rnllama
+ 

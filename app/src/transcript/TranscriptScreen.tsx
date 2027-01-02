@@ -47,7 +47,7 @@ export function TranscriptScreen({ name, titles, initialTranscript, strings, pla
   strings: Strings;
   playback: Playback;
   canPlay: boolean;
-  renderNotes: ((transcript: Transcript) => ReactNode) | null;
+  renderNotes: (transcript: Transcript) => ReactNode;
   onPlay: (startMs: number) => void;
   onStop: () => void;
   onRedo: () => void;
@@ -117,16 +117,14 @@ export function TranscriptScreen({ name, titles, initialTranscript, strings, pla
           </>
         )}
       </View>
-      {renderNotes && (
-        <View style={styles.views}>
-          {(["transcript", "notes"] as const).map((key) => (
-            <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected: view === key }} onPress={() => setView(key)} style={[styles.view, view === key && styles.viewActive]}>
-              <Text style={[styles.viewLabel, view === key && styles.viewLabelActive]}>{strings[key].title}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
-      {renderNotes && view === "notes" ? renderNotes(transcript) : (
+      <View style={styles.views}>
+        {(["transcript", "notes"] as const).map((key) => (
+          <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected: view === key }} onPress={() => setView(key)} style={[styles.view, view === key && styles.viewActive]}>
+            <Text style={[styles.viewLabel, view === key && styles.viewLabelActive]}>{strings[key].title}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {view === "notes" ? renderNotes(transcript) : (
         <FlatList
           data={transcript.segments}
           keyExtractor={(_, index) => String(index)}

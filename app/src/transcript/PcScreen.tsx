@@ -147,7 +147,7 @@ export function PcScreen({ strings, link, connection }: {
           />
         </CutPanel>
       )}
-      <Text style={styles.muted}>{strings.plans.credits}</Text>
+      <Text style={styles.muted}>{strings.waiting.credits}</Text>
     </ScrollView>
   );
 }

@@ -24,6 +24,8 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
       - run: npm ci
+        env:
+          RNLLAMA_SKIP_POSTINSTALL: 1
       - run: npm run typecheck
       - run: npm test
 

@@ -4,6 +4,14 @@ Mục mới nhất ở trên. Mỗi pull request có một mục. Không sửa m
 
 Không ghi nội dung cuộc họp, tên người tham gia hay khóa vào đây: repo này công khai.
 
+## 2027-01-01: Bản mẫu miễn phí của Red Memo Note có ghi chú AI trên máy (0.12.0)
+
+- **Đã làm:** bản `public` viết tóm tắt, quyết định và việc cần làm ngay trên điện thoại. Người dùng tải model một lần, 1,05 GB, sau khi app kiểm tra máy. Bỏ màn hình giá và quảng cáo.
+- **Quyết định:** dùng LFM3 1.7B vì đúng nhất trong năm model đã đo. RAM tối thiểu 4 GB để chạy được trên Moto G Play 2024 ([ADR-0013](docs/adr/0013-notes-on-phone.md)).
+- **Sửa trong lúc thử:** bật ghi âm khi đang viết ghi chú từng làm sập màn hình và mất lần ghi. Cố định 4 luồng CPU làm máy 4 nhân chậm đi nhiều lần. `llama.rn` in mã của transcript ra log, đã vá. App từng ghi một người nói ở đoạn khác làm người nhận việc.
+- **Kiểm tra:** 100 test app đạt. Trên Android 12 ảo, RAM 3,7 GB: cuộc họp 48 phút viết xong trong 557 giây, RAM cao nhất 1,25 GB, log không có nội dung cuộc họp, app không sập. Đã thử mất Wi-Fi, hết dung lượng, file hỏng, hủy, tắt app giữa chừng, tắt màn hình và máy 2 GB RAM. Chưa thử trên điện thoại thật, nên chưa biết tốc độ, độ nóng và pin.
+- **Tiếp theo:** Hiep thử trên Moto G Play 2024 và đo thời gian viết một ghi chú.
+
 ## 2027-01-01: Transcript tiếng Việt cho Meeting Notes (0.11.0)
 
 - **Đã làm:** bản `personal` tạo transcript tiếng Việt ngay trên điện thoại và tự nhận từng đoạn là tiếng Anh hay tiếng Việt. Phần PC hiểu ngày hạn viết bằng chữ, như "ngày mười lăm tháng một".
