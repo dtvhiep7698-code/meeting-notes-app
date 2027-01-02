@@ -34,6 +34,7 @@ const reasonByKind: Partial<Record<PcError["kind"], string>> = {
   missing: "OLD_PC",
   unauthorized: "UNPAIRED",
   offline: "PC_OFFLINE",
+  stopped: "STOPPED",
 };
 
 const reasonFor = (error: unknown) => (error instanceof PcError && reasonByKind[error.kind]) || "FAILED";

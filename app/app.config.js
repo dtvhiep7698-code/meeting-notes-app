@@ -1,5 +1,3 @@
-const testAdMobAppId = "ca-app-pub-3940256099942544~3347511713";
-
 const editions = {
   personal: {
     name: "Meeting Notes",
@@ -9,7 +7,7 @@ const editions = {
   public: {
     name: "Red Memo Note",
     package: "com.meetingnotes.app",
-    plugins: [["react-native-google-mobile-ads", { androidAppId: process.env.ADMOB_APP_ID || testAdMobAppId, delayAppMeasurementInit: true }]],
+    plugins: [],
   },
 };
 

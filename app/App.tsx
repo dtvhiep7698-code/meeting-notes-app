@@ -20,7 +20,6 @@ import { TranscriptButton, TranscriptProgress, type TranscriptState } from "./sr
 import { TranscriptScreen } from "./src/transcript/TranscriptScreen.tsx";
 import { clearShareFiles, copyShareFile, loadTranscript } from "./src/transcript/store.ts";
 import type { Transcript } from "./src/transcript/transcript.ts";
-import { hoursLastMonth } from "./src/plans/plans.ts";
 import { loadTitles, saveTitles } from "./src/titleStore.ts";
 import { type Titles, maxTitleLength, renameRecordings, shareName, titleOf, withoutTitles } from "./src/titles.ts";
 import { CutPanel } from "./src/ui/CutPanel.tsx";
@@ -38,19 +37,16 @@ import { colors, fonts } from "./src/ui/theme.ts";
 import { useMeetingRecorder } from "./src/useMeetingRecorder.ts";
 import { useRecordingPlayer } from "./src/useRecordingPlayer.ts";
 
-type Tab = "record" | "library" | "pc" | "plans";
+type Tab = "record" | "library" | "pc" | "ai";
 type OpenTranscript = { item: RecordingItem; transcript: Transcript };
 
 const storageBlocks = 36;
 const tabs: { key: Tab; icon: IconName }[] = [
   { key: "record", icon: "mic" },
   { key: "library", icon: "folder" },
-  pcFeature ? { key: "pc", icon: "pc" } : { key: "plans", icon: "plans" },
+  pcFeature ? { key: "pc", icon: "pc" } : { key: "ai", icon: "ai" },
 ];
-const transcriber = (pcFeature ?? publicFeature)!.transcriber;
-const NotesPanel = pcFeature?.NotesPanel;
-const notesWriter = pcFeature?.notes;
-const LockedNotes = publicFeature?.LockedNotes;
+const { transcriber, NotesPanel, notes: notesWriter } = (pcFeature ?? publicFeature)!;
 const readPc = () => pcFeature?.link.read() ?? null;
 const subscribePc = (listener: () => void) => pcFeature?.link.subscribe(listener) ?? (() => {});
 
@@ -88,6 +84,9 @@ function MainScreen() {
 
   useEffect(refresh, [refresh]);
 
+  const isPhoneNeeded = busy || Object.values(jobs.stages).some(({ kind }) => kind !== "failed");
+  useEffect(() => publicFeature?.setNotesPaused(isPhoneNeeded), [isPhoneNeeded]);
+
   useEffect(() => {
     try {
       clearShareFiles();
@@ -98,9 +97,10 @@ function MainScreen() {
 
   useEffect(() => {
     setNotificationTitle(strings.waiting.notification);
+    publicFeature?.setNotesNotification(strings.waiting.notesNotification);
     const wake = () => {
       transcriber.wake();
-      notesWriter?.wake();
+      notesWriter.wake();
     };
     wake();
     const subscription = AppState.addEventListener("change", (state) => {
@@ -282,7 +282,7 @@ function MainScreen() {
             strings={strings}
             playback={player.view?.uri === opened.item.uri ? player.view : null}
             canPlay={!busy}
-            renderNotes={NotesPanel && notesWriter ? (transcript) => (
+            renderNotes={(transcript) => (
               <NotesPanel
                 name={opened.item.name}
                 titles={titles}
@@ -292,15 +292,7 @@ function MainScreen() {
                 canPlay={!busy}
                 onPlay={(startMs) => void player.play(opened.item, startMs)}
               />
-            ) : LockedNotes ? () => (
-              <LockedNotes
-                strings={strings.plans}
-                onSeePlans={() => {
-                  closeTranscript();
-                  openTab("plans");
-                }}
-              />
-            ) : null}
+            )}
             onPlay={(startMs) => void player.play(opened.item, startMs)}
             onStop={player.stop}
             onRedo={() => {
@@ -324,7 +316,6 @@ function MainScreen() {
             title={titleOf(titles, waitingFor.name)}
             stage={state.kind === "active" ? state.stage : null}
             strings={strings}
-            footer={publicFeature && <publicFeature.WaitingAd label={strings.waiting.ad} />}
             onRetry={() => transcriber.enqueue(waitingFor.name)}
             onCancel={() => {
               transcriber.cancel(waitingFor.name);
@@ -383,8 +374,8 @@ function MainScreen() {
             </ScrollView>
           ) : tab === "pc" && pcFeature ? (
             <pcFeature.PcScreen strings={strings} link={pcFeature.link} connection={pc} />
-          ) : tab === "plans" && publicFeature ? (
-            <publicFeature.PlansScreen strings={strings.plans} hours={hoursLastMonth(items, new Date())} />
+          ) : tab === "ai" && publicFeature ? (
+            <publicFeature.AiScreen strings={strings} />
           ) : (
             <View style={styles.body}>
               <LibraryBar

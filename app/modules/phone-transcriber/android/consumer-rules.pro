@@ -1,2 +1,2 @@
 -keep class com.k2fsa.sherpa.onnx.** { *; }
--keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class com.rnllama.** { *; }

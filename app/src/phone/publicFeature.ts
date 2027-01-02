@@ -1,6 +1,13 @@
-import { WaitingAd } from "../ads/WaitingAd.tsx";
-import { PlansScreen } from "../plans/PlansScreen.tsx";
-import { LockedNotes } from "./LockedNotes.tsx";
+import { AiScreen } from "../summary/AiScreen.tsx";
+import { PhoneNotesPanel } from "../summary/PhoneNotesPanel.tsx";
+import { phoneNotes, setNotesNotification, setNotesPaused } from "../summary/phoneNotes.ts";
 import { createPhoneTranscriber } from "./phoneTranscriber.ts";
 
-export const publicFeature = { PlansScreen, LockedNotes, WaitingAd, transcriber: createPhoneTranscriber(() => {}) };
+export const publicFeature = {
+  AiScreen,
+  NotesPanel: PhoneNotesPanel,
+  transcriber: createPhoneTranscriber(phoneNotes.forget),
+  notes: phoneNotes,
+  setNotesNotification,
+  setNotesPaused,
+};

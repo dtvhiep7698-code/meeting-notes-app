@@ -1,6 +1,9 @@
 {
   "platforms": ["android"],
   "android": {
-    "modules": ["com.meetingnotes.phonetranscriber.PhoneTranscriberModule"]
+    "modules": [
+      "com.meetingnotes.phonetranscriber.PhoneTranscriberModule",
+      "com.meetingnotes.phonetranscriber.SummaryModelModule"
+    ]
   }
 }

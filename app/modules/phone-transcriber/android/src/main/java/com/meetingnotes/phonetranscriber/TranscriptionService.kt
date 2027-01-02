@@ -57,7 +57,7 @@ class TranscriptionService : Service() {
         .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "$packageName:transcription")
         .apply { acquire(WAKE_LIMIT_MS) }
     }
-    if (!PhoneTranscription.isRunning) stopSelf()
+    if (!isNeeded) stopSelf()
     return START_NOT_STICKY
   }
 
@@ -80,10 +80,11 @@ class TranscriptionService : Service() {
     }
 
     private var running: TranscriptionService? = null
+    private val isNeeded get() = PhoneTranscription.isRunning || SummaryWork.isRunning
 
     fun stopWhenIdle() {
       Handler(Looper.getMainLooper()).post {
-        if (!PhoneTranscription.isRunning) running?.stopSelf()
+        if (!isNeeded) running?.stopSelf()
       }
     }
   }

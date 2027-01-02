@@ -2,6 +2,7 @@ import { setStringAsync } from "expo-clipboard";
 import { shareAsync } from "expo-sharing";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, ToastAndroid, View } from "react-native";
+import { pcFeature } from "../edition.ts";
 import { formatDuration } from "../format.ts";
 import { type Strings, dictionaries } from "../i18n/strings.ts";
 import { type Titles, documentTitle, shareName } from "../titles.ts";
@@ -119,7 +120,7 @@ export function NotesPanel({ name, titles, transcript, writer, strings, canPlay,
       {isWorking && (
         <View style={styles.working}>
           <ActivityIndicator color={colors.red} />
-          <Text accessibilityLiveRegion="polite" style={[styles.words, styles.fill]}>{stage.kind === "offline" ? strings.transcript.offline : `${labels.writing}${progress}`}</Text>
+          <Text accessibilityLiveRegion="polite" style={[styles.words, styles.fill]}>{stage.kind === "offline" ? strings.transcript.offline : `${pcFeature ? labels.writing : labels.writingOnPhone}${progress}`}</Text>
           <IconButton label={strings.main.cancel} icon="close" onPress={() => writer.cancel(name)} />
         </View>
       )}
@@ -159,7 +160,7 @@ export function NotesPanel({ name, titles, transcript, writer, strings, canPlay,
           </View>
           <TextList title={labels.decisions} lines={notes.decisions} empty={labels.none} />
           <TextList title={labels.keyPoints} lines={notes.keyPoints} empty={labels.none} />
-          <TextList title={labels.openQuestions} lines={notes.openQuestions} empty={labels.none} />
+          {pcFeature && <TextList title={labels.openQuestions} lines={notes.openQuestions} empty={labels.none} />}
         </>
       )}
     </ScrollView>
