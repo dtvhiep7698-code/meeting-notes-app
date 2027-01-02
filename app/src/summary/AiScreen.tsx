@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Strings } from "../i18n/strings.ts";
+import { SupportPanel } from "../support/SupportPanel.tsx";
 import { OutlineButton } from "../ui/OutlineButton.tsx";
 import { SectionTitle } from "../ui/SectionTitle.tsx";
 import { colors, fonts } from "../ui/theme.ts";
@@ -16,6 +17,7 @@ export function AiScreen({ strings }: { strings: Strings }) {
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <SectionTitle title={text.title} />
       <ModelPanel strings={strings} />
+      <SupportPanel strings={strings} />
       <Text style={styles.muted}>{text.credits}</Text>
       <Text style={styles.muted}>{strings.waiting.credits}</Text>
       <OutlineButton label={text.license} icon="info" onPress={() => setIsReading(true)} />

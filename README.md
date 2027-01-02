@@ -87,7 +87,7 @@ cd pc; & "$HOME\.meeting-notes-pc\venv\Scripts\python.exe" -m unittest discover 
 
 - Audio stays on the phone. With Gemma, the transcript text goes only from the phone to your PC.
 - With Claude, the transcript text is sent to Anthropic. Audio and the speaker names you type are not.
-- In the public edition, transcripts and notes stay on the phone too. The only connection is the download of the AI model from Hugging Face, when you ask for it.
+- In the public edition, transcripts and notes stay on the phone too. The app connects only to download the AI model from Hugging Face, when you ask for it. The optional support button, hidden until a link is set, opens a Ko-fi page in your browser.
 - Meeting content is not logged. API keys and the certificate's private key stay on the PC, outside this repository.
 - Tell everyone in the meeting before you record.
 

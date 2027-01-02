@@ -244,6 +244,12 @@ const en = {
     license: "Read the license",
     close: "Close",
   },
+  support: {
+    title: "SUPPORT THE APP",
+    intro: "Red Memo Note is free. If it helps you, you can send a one-time tip. It is optional and does not unlock anything. The page opens in your browser, and Ko-fi handles the payment.",
+    open: "Support on Ko-fi",
+    failed: (link: string) => `No browser could be opened. The page is ${link}`,
+  },
 };
 
 export type Strings = typeof en;
@@ -489,6 +495,12 @@ const vi: Strings = {
     credits: "Model ghi chú AI: LFM3 1.7B của Liquid AI, dùng theo giấy phép LFM Open License 1.0.",
     license: "Đọc giấy phép",
     close: "Đóng",
+  },
+  support: {
+    title: "ỦNG HỘ APP",
+    intro: "Red Memo Note miễn phí. Nếu thấy app có ích, bạn có thể ủng hộ một lần. Việc này là tự nguyện và không mở thêm tính năng nào. Trang ủng hộ mở trong trình duyệt, Ko-fi xử lý thanh toán.",
+    open: "Ủng hộ qua Ko-fi",
+    failed: (link) => `Không mở được trình duyệt. Địa chỉ trang: ${link}`,
   },
 };
 
