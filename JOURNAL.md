@@ -4,6 +4,14 @@ Mục mới nhất ở trên. Mỗi pull request có một mục. Không sửa m
 
 Không ghi nội dung cuộc họp, tên người tham gia hay khóa vào đây: repo này công khai.
 
+## 2027-01-02: Nút ủng hộ tự nguyện trong Red Memo Note
+
+- **Đã làm:** thêm mục ủng hộ ở tab AI notes của bản `public`. Nút mở trang Ko-fi trong trình duyệt. App không xử lý tiền và không mở thêm tính năng nào cho người ủng hộ.
+- **Quyết định:** Hiep chọn Ko-fi. Nút ẩn cho tới khi có link thật, nên app chưa đổi gì với người dùng.
+- **Chưa rõ:** chính sách Google Play miễn dùng hệ thống thanh toán của họ cho tiền tip gửi "creator" nếu nhận đủ 100%, nhưng không nói người làm app có được tính không. Cần hỏi Google trước khi đưa bản có nút lên Play.
+- **Kiểm tra:** kiểm tra kiểu và 102 test app đạt. Trên Android 12 ảo, với link thử: nút mở đúng trang Ko-fi trong Chrome, máy không có trình duyệt thì app hiện địa chỉ trang, chữ tiếng Anh và tiếng Việt đúng, app không sập. Chưa thử trên điện thoại thật.
+- **Tiếp theo:** Hiep tạo trang Ko-fi và gửi link.
+
 ## 2027-01-01: Bản mẫu miễn phí của Red Memo Note có ghi chú AI trên máy (0.12.0)
 
 - **Đã làm:** bản `public` viết tóm tắt, quyết định và việc cần làm ngay trên điện thoại. Người dùng tải model một lần, 1,05 GB, sau khi app kiểm tra máy. Bỏ màn hình giá và quảng cáo.
